@@ -14,6 +14,7 @@
 
 /* ── Tokens ─────────────────────────────────────────────────── */
 :root {
+  color-scheme: light;
   /* Google light-mode palette */
   --bg-primary: #ffffff;
   --bg-secondary: #f1f3f4;
@@ -50,6 +51,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   /* Google dark-mode palette */
   --bg-primary: #202124;
   --bg-secondary: #303134;
@@ -79,6 +81,8 @@ html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-h) + 20px);
+  scrollbar-color: var(--bg-hover) transparent;
+  accent-color: var(--accent);
 }
 
 body {
@@ -94,6 +98,8 @@ body {
 img, video, svg { max-width: 100%; display: block; }
 a { color: var(--accent-text); text-decoration: none; }
 a:hover { text-decoration: underline; }
+
+::selection { background: color-mix(in srgb, var(--accent) 32%, transparent); }
 
 :focus-visible {
   outline: 2px solid var(--accent);

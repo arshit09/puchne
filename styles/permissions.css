@@ -10,6 +10,7 @@
  */
 
 :root {
+  color-scheme: light;
   --bg-primary: #ffffff;
   --bg-secondary: #f1f3f4;
   --bg-tertiary: #e8eaed;
@@ -27,6 +28,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg-primary: #202124;
   --bg-secondary: #303134;
   --bg-tertiary: #3c4043;

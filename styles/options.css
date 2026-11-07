@@ -5,6 +5,7 @@
  */
 
 :root {
+  color-scheme: light;
   /* Google light-mode palette */
   --bg-primary: #ffffff;
   --bg-secondary: #f1f3f4;
@@ -23,6 +24,9 @@
   --danger: #d93025;
   --danger-hover: #b5221a;
   --green: #1e8e3e;
+  /* Text versions: the fills above are too dark to read on the dark theme. */
+  --danger-text: #d93025;
+  --green-text: #188038;
   --border: #dadce0;
   --radius: 14px;
   --radius-sm: 8px;
@@ -31,6 +35,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   /* Google dark-mode palette */
   --bg-primary: #202124;
   --bg-secondary: #303134;
@@ -42,6 +47,8 @@
   --accent: #fb923c;
   --accent-light: rgba(251, 146, 60, 0.1);
   --accent-text: #fb923c;
+  --danger-text: #f28b82;
+  --green-text: #81c995;
   --border: #3c4043;
 }
 
@@ -738,7 +745,7 @@ body {
 }
 
 .selector-reset:hover {
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 /* ── Custom Provider Add Card & Badges ────────────────────── */
@@ -789,11 +796,11 @@ body {
 }
 
 .custom-form-status.error {
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .custom-form-status.success {
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .selector-delete-btn {
@@ -1349,10 +1356,10 @@ body {
 
 .btn-danger {
   padding: 8px 18px;
-  border: 1px solid var(--danger);
+  border: 1px solid var(--danger-text);
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--danger);
+  color: var(--danger-text);
   font-family: var(--font);
   font-size: 0.95rem;
   font-weight: 600;
@@ -1606,7 +1613,7 @@ body {
   align-items: center;
   gap: 12px;
   margin-bottom: 16px;
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .modal-header h3 {

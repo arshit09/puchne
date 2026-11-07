@@ -12,6 +12,7 @@
 
 /* ── CSS Variables ──────────────────────────────────────────── */
 :root {
+  color-scheme: light;
   /* Google light-mode palette */
   --bg-primary: #ffffff;
   --bg-secondary: #f1f3f4;
@@ -37,6 +38,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   /* Google dark-mode palette */
   --bg-primary: #202124;
   --bg-secondary: #303134;
