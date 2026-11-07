@@ -795,6 +795,8 @@ body {
   gap: 16px;
 }
 
+[data-theme="dark"] .custom-add-item .service-icon { filter: invert(1); }
+
 .service-icon {
   width: 32px;
   height: 32px;

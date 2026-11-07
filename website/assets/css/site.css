@@ -493,7 +493,11 @@ figcaption { font-size: 0.9rem; color: var(--text-caption); }
   color: var(--text-primary);
 }
 .tool-chip img { width: 18px; height: 18px; border-radius: 4px; }
-[data-theme="dark"] .tool-chip img[data-invert] { filter: invert(1); }
+/* Black artwork can't follow the theme from inside an <img>, so it flips here.
+   :root raises this past .stage-chip.off img, which sets its own filter. */
+:root[data-theme="dark"] img[src*="chatgpt_dark"],
+:root[data-theme="dark"] img[src*="grok.svg"],
+:root[data-theme="dark"] img[src*="custom.svg"] { filter: invert(1) brightness(0.91); }
 
 /* ── Cards & grids ──────────────────────────────────────────── */
 .grid { display: grid; gap: 20px; }

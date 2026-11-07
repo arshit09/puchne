@@ -136,6 +136,7 @@ const AI_SERVICES = [
     buttonSel: 'button[data-testid="chat-submit"], button[aria-label="Submit"]',
     waitMs: 2500,
     iconPath: 'icons/services/grok.svg',
+    iconPathDark: 'icons/services/grok_light.svg',
     loginSelector: 'button[class*="sign-in" i], a[href*="/login"]'
   }
 ];
@@ -191,12 +192,19 @@ async function getSettings() {
  * @returns {Array}
  */
 function getRegistry(settings) {
-  const custom = (settings?.customProviders || []).map((p) => ({
-    ...p,
-    iconPath: p.iconPath || "icons/services/custom.svg",
-    iconPathDark: p.iconPathDark || p.iconPath || "icons/services/custom.svg",
-    isCustom: true,
-  }));
+  const custom = (settings?.customProviders || []).map((p) => {
+    const iconPath = p.iconPath || "icons/services/custom.svg";
+    return {
+      ...p,
+      iconPath,
+      // Saved tools carry the black icon in both slots, so the stored dark
+      // value can't be trusted: black artwork vanishes on the dark theme.
+      iconPathDark: iconPath === "icons/services/custom.svg"
+        ? "icons/services/custom_light.svg"
+        : (p.iconPathDark || iconPath),
+      isCustom: true,
+    };
+  });
   return [...AI_SERVICES, ...custom];
 }
 
