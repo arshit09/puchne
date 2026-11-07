@@ -131,6 +131,9 @@
       for (var i = 0; i < sections.length; i++) {
         if (visible.has(sections[i].id)) { setActive(sections[i].id); return; }
       }
+      // Above the first section nothing is in the band, so without this the
+      // highlight stays on whatever section the reader jumped back from.
+      if (sections[0] && sections[0].getBoundingClientRect().top > 0) setActive(sections[0].id);
     }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
 
     sections.forEach(function (s) { observer.observe(s); });
