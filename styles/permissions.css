@@ -19,6 +19,7 @@
   --text-muted: #646a6e;
   --accent: #fb923c;
   --accent-hover: #f97316;
+  --accent-text: #b93c0a;
   --danger: #d93025;
   --border: #dadce0;
   --radius: 14px;
@@ -36,6 +37,7 @@
   --text-secondary: #bdc1c6;
   --text-muted: #9aa0a6;
   --danger: #f28b82;
+  --accent-text: #fb923c;
   --border: #3c4043;
 }
 
@@ -63,7 +65,7 @@ body.ready { opacity: 1; }
 
 /* ── Focus ─────────────────────────────────────────────────── */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }

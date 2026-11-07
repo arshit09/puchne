@@ -45,12 +45,12 @@
 
 /* ── Focus ─────────────────────────────────────────────────── */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
 .toggle input:focus-visible + .slider {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -242,7 +242,7 @@ html, body {
    to light it up the same way — otherwise tabbing onto one shows nothing at
    all. .rh-keyboard is added while the arrow keys are actually resizing. */
 .resize-handle:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 1px;
 }
 .resize-handle.rh-s:focus-visible  { height: 11px; bottom: -6px; background: var(--accent); }
@@ -251,7 +251,7 @@ html, body {
 
 .resize-handle.rh-keyboard {
   background: var(--accent);
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 1px;
 }
 

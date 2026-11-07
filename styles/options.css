@@ -66,7 +66,7 @@
    same orange used for the selected state, and the offset keeps it clear of
    the element's own border. */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -74,7 +74,7 @@
 /* The toggle's real <input> is visually hidden, so the ring has to be drawn
    on the slider standing in for it. */
 .toggle input:focus-visible + .slider {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 

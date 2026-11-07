@@ -39,7 +39,7 @@
    rely on the host page having any focus styling of its own — and the popup
    had none either. :focus-visible keeps the ring off plain mouse clicks. */
 .pb-panel :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -337,7 +337,10 @@
 
 .pb-panel .history-item:hover { background: var(--accent-light); }
 
-.pb-panel .history-item:hover .history-delete-btn {
+/* Focus as well as hover: Tab reaches this button either way, and landing on
+   an invisible one that deletes on Enter is worse than not reaching it at all. */
+.pb-panel .history-item:hover .history-delete-btn,
+.pb-panel .history-item:focus-within .history-delete-btn {
   opacity: 1;
   pointer-events: auto;
 }
