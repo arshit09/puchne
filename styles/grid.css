@@ -10,10 +10,12 @@
   --bg-tertiary: #e8eaed;
   --text-primary: #202124;
   --text-secondary: #5f6368;
-  --text-muted: #80868b;
+  --text-muted: #646a6e;
   --accent: #fb923c;
   --accent-hover: #f97316;
   --accent-light: rgba(251, 146, 60, 0.14);
+  --accent-text: #b93c0a;
+  --on-accent: #1a1005;
   --border: #dadce0;
   --radius: 14px;
   --radius-sm: 8px;
@@ -29,6 +31,7 @@
   --text-muted: #9aa0a6;
   --accent: #fb923c;
   --accent-light: rgba(251, 146, 60, 0.1);
+  --accent-text: #fb923c;
   --border: #3c4043;
 }
 
@@ -149,7 +152,7 @@ html, body {
 }
 
 .grid-query-btn:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   transform: scale(1.1);
 }
 
@@ -425,7 +428,7 @@ html, body {
   gap: 6px;
   padding: 7px 16px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border: none;
   border-radius: var(--radius-sm);
   font-size: 12px;
@@ -488,7 +491,7 @@ html, body {
 }
 
 .grid-btn:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent);
   background: var(--accent-light);
 }
@@ -502,7 +505,7 @@ html, body {
   padding: 0 5px;
   border-radius: 999px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 11px;
   font-weight: 600;
 }

@@ -15,7 +15,7 @@
   --bg-tertiary: #e8eaed;
   --text-primary: #202124;
   --text-secondary: #5f6368;
-  --text-muted: #80868b;
+  --text-muted: #646a6e;
   --accent: #fb923c;
   --accent-hover: #f97316;
   --danger: #d93025;
@@ -171,7 +171,7 @@ body.ready { opacity: 1; }
 .btn-primary {
   background: var(--accent);
   border: 1px solid var(--accent);
-  color: #1f1300;
+  color: #1a1005;
   font-weight: 500;
 }
 

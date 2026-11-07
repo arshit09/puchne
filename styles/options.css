@@ -12,10 +12,14 @@
   --bg-hover: #dadce0;
   --text-primary: #202124;
   --text-secondary: #5f6368;
-  --text-muted: #80868b;
+  --text-muted: #646a6e;
   --accent: #fb923c;
   --accent-hover: #f97316;
   --accent-light: rgba(251, 146, 60, 0.14);
+  /* --accent fails as text on light surfaces (2.26:1). Text and icons use
+     this instead; --on-accent is the ink for anything sat on --accent. */
+  --accent-text: #b93c0a;
+  --on-accent: #1a1005;
   --danger: #d93025;
   --danger-hover: #b5221a;
   --green: #1e8e3e;
@@ -37,6 +41,7 @@
   --text-muted: #9aa0a6;
   --accent: #fb923c;
   --accent-light: rgba(251, 146, 60, 0.1);
+  --accent-text: #fb923c;
   --border: #3c4043;
 }
 
@@ -175,7 +180,7 @@ body {
   align-items: center;
   gap: 12px;
   margin-bottom: 8px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .section h2 {
@@ -539,7 +544,7 @@ body {
 }
 
 .access-btn:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent);
   background: var(--accent-light);
 }
@@ -579,7 +584,7 @@ body {
 }
 
 .expand-btn.open {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent);
   background: var(--accent-light);
 }
@@ -664,7 +669,7 @@ body {
   font-size: 0.8rem;
   font-family: var(--font);
   font-weight: 500;
-  color: white;
+  color: var(--on-accent);
   background: var(--accent);
   border: none;
   border-radius: var(--radius-sm);
@@ -688,11 +693,13 @@ body {
 }
 
 .selector-test-btn.success {
-  background: var(--green);
+  background: #188038; /* --green is 4.2:1 under white */
+  color: #fff;
 }
 
 .selector-test-btn.failure {
   background: var(--danger);
+  color: #fff;
 }
 
 .selector-reset {
@@ -748,7 +755,6 @@ body {
 .optional-tag {
   font-weight: 400;
   text-transform: none;
-  opacity: 0.7;
 }
 
 .custom-form-status {
@@ -954,7 +960,7 @@ body {
 .mode-option.active {
   background: var(--accent-light);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -1012,7 +1018,7 @@ body {
 .tool-chip.active {
   background: var(--accent-light);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -1182,12 +1188,12 @@ body {
 
 .num-spin:hover {
   background: var(--accent-light);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .num-spin:active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .num-spin.up {
@@ -1238,7 +1244,7 @@ body {
 
 .custom-select.open .select-trigger svg {
   transform: rotate(180deg);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .select-options {
@@ -1273,12 +1279,12 @@ body {
 
 .option:hover {
   background: var(--accent-light);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .option.selected {
   background: var(--accent-light);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -1287,7 +1293,7 @@ body {
    as stronger than .selected, which merely says what the value is now. */
 .option.active {
   background: var(--accent-light);
-  color: var(--accent);
+  color: var(--accent-text);
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
@@ -1350,7 +1356,7 @@ body {
 
 .btn-action {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   border: none;
   padding: 8px 16px;
   border-radius: var(--radius-sm);
@@ -1686,7 +1692,7 @@ body {
 
 .nav-item.active {
   background: var(--accent-light);
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent);
 }
 
@@ -1703,7 +1709,7 @@ body {
 }
 
 .nav-item.active svg {
-  color: var(--accent);
+  color: var(--accent-text);
   stroke: var(--accent);
 }
 

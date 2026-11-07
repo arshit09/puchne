@@ -26,11 +26,12 @@
   --bg-hover:     #dadce0;
   --text-primary:   #202124;
   --text-secondary: #5f6368;
-  --text-muted:     #80868b;
+  --text-muted:     #646a6e;
   --accent:       #fb923c;
   --accent-hover: #f97316;
   --accent-light: rgba(251, 146, 60, 0.15);
-  --accent-text:  #c2410c;
+  --accent-text:  #b93c0a;
+  --on-accent:    #1a1005;
   --border:       #dadce0;
   --radius:       14px;
   --radius-sm:    8px;
