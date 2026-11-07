@@ -333,16 +333,6 @@ section { padding-block: clamp(56px, 9vw, 104px); }
   padding-block: clamp(56px, 8vw, 96px) clamp(40px, 6vw, 72px);
   overflow: hidden;
 }
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: -40% 20% auto;
-  height: 520px;
-  background: radial-gradient(ellipse at 50% 40%, var(--accent-light), transparent 68%);
-  pointer-events: none;
-  z-index: -1;
-}
-
 .hero h1 { margin-bottom: 18px; }
 .hero .lead { margin-bottom: 28px; }
 
@@ -865,8 +855,7 @@ td code { white-space: nowrap; }
 /* ── CTA band ───────────────────────────────────────────────── */
 .cta {
   border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: linear-gradient(140deg, var(--accent-light), transparent 60%), var(--bg-secondary);
+  background: var(--accent-light);
   padding: clamp(36px, 6vw, 64px);
   text-align: center;
 }
@@ -1699,19 +1688,8 @@ td code { white-space: nowrap; }
 .node .card-icon { margin-inline: auto; }
 .node h4 { margin-bottom: 4px; }
 .node p { font-size: 0.88rem; }
-.node.off {
-  border-style: dashed;
-  opacity: 0.75;
-  position: relative;
-}
+.node.off { border-style: dashed; }
 .node.off .card-icon { background: var(--bg-secondary); color: var(--text-caption); }
-.node.off::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--border) 50%, transparent calc(50% + 1px));
-  border-radius: var(--radius);
-}
 
 /* ── Icon rows: a sentence's worth of meaning, in a line ────── */
 .iconrows { display: grid; gap: 10px; }
