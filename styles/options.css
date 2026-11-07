@@ -536,7 +536,7 @@ body {
   font-size: 0.78rem;
   color: var(--text-secondary);
   background: transparent;
-  border: 1px dashed var(--border);
+  border: 1px solid var(--border);
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -547,6 +547,14 @@ body {
   color: var(--accent-text);
   border-color: var(--accent);
   background: var(--accent-light);
+}
+
+/* A tool that's switched on but can't be reached yet: this is the next step. */
+.service-item:has(input[type="checkbox"]:checked) .access-btn {
+  color: var(--accent-text);
+  border-color: var(--accent);
+  background: var(--accent-light);
+  font-weight: 600;
 }
 
 .access-btn.granted {

@@ -163,11 +163,11 @@
 
 .pb-panel .chip.active .service-icon { filter: none; }
 
-/* A service whose site access hasn't been granted yet. Dashed rather than
-   dimmed: the chip is still clickable — the click starts the access ask. */
+/* A service whose site access hasn't been granted yet. Labelled rather than
+   dimmed: the chip is still clickable, and the padlock says why it's different.
+   On first run every chip is in this state, so it has to stay quiet. */
 .pb-panel .chip.needs-access {
-  border-style: dashed;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .pb-panel .chip-lock {
@@ -254,6 +254,31 @@
   line-height: 1.45;
   color: var(--text-muted);
 }
+
+/* First run: this is the only thing between the user and a working product,
+   so it reads as an action rather than a footnote. */
+.pb-panel .panel-hint:has(#hintGrantBtn) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-light);
+  color: var(--text-primary);
+}
+
+.pb-panel #hintGrantBtn {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-xs);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pb-panel #hintGrantBtn:hover { background: var(--accent-hover); }
 
 .pb-panel .link-btn {
   background: none;
