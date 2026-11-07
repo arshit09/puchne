@@ -128,7 +128,11 @@ function placementFor(idx, layout) {
  */
 function applyLayout({ resetFracs = true, animate = false } = {}) {
   if (cellMap.length === 0) {
-    showEmpty("No services to display. Enable some AI services in Settings.");
+    // Every cell was closed by hand, so Settings is the wrong place to send them.
+    showEmpty("Every tool in this grid is closed.", {
+      label: "Reset layout",
+      onClick: resetLayout,
+    });
     updateClosedMenu();
     return;
   }
@@ -1177,7 +1181,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const gridData = selfTab ? await readGridData(selfTab.id) : null;
 
   if (!gridData || !gridData.targets || gridData.targets.length === 0) {
-    showEmpty("No services to display. Enable some AI services in Settings.");
+    showEmpty("No AI tools to show. Switch one on, then send your prompt again.", {
+      label: "Open settings",
+      onClick: () => chrome.runtime.openOptionsPage(),
+    });
     return;
   }
 
@@ -1416,7 +1423,7 @@ if (gridQueryInput) {
 
 /* ── Utility Functions ─────────────────────────────────────── */
 
-function showEmpty(message) {
+function showEmpty(message, action) {
   gridContainer.innerHTML = `
     <div class="grid-empty">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1426,7 +1433,9 @@ function showEmpty(message) {
         <line x1="9" y1="21" x2="9" y2="9"/>
       </svg>
       <p>${message}</p>
+      <button type="button" class="grid-empty-action">${action.label}</button>
     </div>`;
+  gridContainer.querySelector(".grid-empty-action").addEventListener("click", action.onClick);
 }
 
 function showCellError(cell, service) {

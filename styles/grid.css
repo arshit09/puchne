@@ -450,7 +450,8 @@ html, body {
   align-items: center;
   justify-content: center;
   height: calc(100vh - 48px);
-  color: var(--text-muted);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
   gap: 12px;
   width: 100%;
   grid-column: 1 / -1;
@@ -458,6 +459,29 @@ html, body {
 
 .grid-empty p {
   font-size: 14px;
+}
+
+.grid-empty-action {
+  margin-top: 4px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.grid-empty-action:hover {
+  background: var(--accent-hover);
+}
+
+/* Nothing on screen to send a follow-up to. */
+body:has(.grid-empty) .grid-query-form {
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 /* ── Grid Header Right Controls ────────────────────────────── */
