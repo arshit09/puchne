@@ -338,9 +338,7 @@ section { padding-block: clamp(56px, 9vw, 104px); }
 @media (pointer: coarse) {
   .icon-btn { width: 44px; height: 44px; }
   .btn-sm { padding-block: 12px; }
-  .docs-nav a { padding: 10px 14px; }
-  .footer-grid ul { gap: 0; }
-  .footer-grid a { display: inline-block; padding-block: 11px; }
+  .brand { min-height: 44px; }
 }
 
 /* ── Hero ───────────────────────────────────────────────────── */
@@ -973,6 +971,13 @@ td code { white-space: nowrap; }
   background: var(--bg-secondary);
   border: 1px solid var(--border);
   color: var(--text-secondary);
+}
+
+/* Touch sizes for things styled further up. Last, so they win. */
+@media (pointer: coarse) {
+  .docs-nav a { padding: 10px 14px; }
+  .footer-grid ul { gap: 0; }
+  .footer-grid a, .footer-bottom a { display: inline-block; padding-block: 11px; }
 }
 
 /* ════════════════════════════════════════════════════════════
