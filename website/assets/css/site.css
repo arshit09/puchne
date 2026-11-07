@@ -323,7 +323,24 @@ section { padding-block: clamp(56px, 9vw, 104px); }
   .nav.open { display: flex; }
   .nav a { padding: 12px; font-size: 1rem; }
   .nav-toggle { display: inline-grid; }
+}
+
+/* The header is too narrow for everything on a phone. Install stays, because
+   it's the page's one job and the menu doesn't carry it; GitHub is in the footer. */
+@media (max-width: 520px) {
+  .header-actions a.icon-btn { display: none; }
+}
+@media (max-width: 350px) {
   .header-cta { display: none; }
+}
+
+/* Fingers, not cursors. */
+@media (pointer: coarse) {
+  .icon-btn { width: 44px; height: 44px; }
+  .btn-sm { padding-block: 12px; }
+  .docs-nav a { padding: 10px 14px; }
+  .footer-grid ul { gap: 0; }
+  .footer-grid a { display: inline-block; padding-block: 11px; }
 }
 
 /* ── Hero ───────────────────────────────────────────────────── */
