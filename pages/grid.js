@@ -83,7 +83,10 @@ function placeCellInGrid(c) {
  * each span three and stay centred.
  */
 function computeLayout(count) {
-  const logicalCols = Math.min(count, 3);
+  // Four is the one count where three columns strands a tool on its own row
+  // at three times the width of the others. Side by side only works if the
+  // answers are the same size, so four gets an even 2x2.
+  const logicalCols = count === 4 ? 2 : Math.min(count, 3);
   const rowCount = Math.ceil(count / logicalCols);
   const lastRowCount = count - logicalCols * (rowCount - 1);
   const colCount = (logicalCols === 3 && lastRowCount === 2) ? 6 : logicalCols;
