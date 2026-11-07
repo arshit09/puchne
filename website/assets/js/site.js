@@ -137,6 +137,10 @@
     }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
 
     sections.forEach(function (s) { observer.observe(s); });
+    // A long footer lets you scroll past the last section, and jumping home from
+    // there crosses no section at all. The hero gives that jump something to hit.
+    var hero = document.querySelector(".hero");
+    if (hero) observer.observe(hero);
     if (sections.length) setActive(sections[0].id);
   }
 
