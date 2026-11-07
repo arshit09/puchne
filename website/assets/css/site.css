@@ -336,6 +336,14 @@ section { padding-block: clamp(56px, 9vw, 104px); }
 .hero h1 { margin-bottom: 18px; }
 .hero .lead { margin-bottom: 28px; }
 
+/* Docs and reference pages are read, not sold to: the heading sits on the same
+   left edge as the content and gets out of its way. */
+.hero-doc { padding-block: clamp(36px, 5vw, 56px) 0; }
+.hero-doc h1 { font-size: clamp(2rem, 4vw, 2.75rem); margin-bottom: 10px; }
+.hero-doc .lead { margin-bottom: 0; }
+.hero-doc .btn-row { margin-top: 22px; }
+.hero-doc .hero-note { justify-content: flex-start; }
+
 /* The lockup the header hands over to. While this is on screen the
    header brand stays out of the way; see .brand-swap. */
 .hero-brand {
@@ -740,7 +748,7 @@ figcaption { font-size: 0.9rem; color: var(--text-caption); }
 }
 
 .docs-body > section { padding-block: 0; }
-.docs-body h2 { margin-top: 8px; margin-bottom: 12px; }
+.docs-body h2 { font-size: clamp(1.4rem, 2.4vw, 1.75rem); margin-top: 8px; margin-bottom: 12px; }
 .docs-body h3 { margin-top: 28px; margin-bottom: 8px; }
 .docs-body p + p, .docs-body p + ul, .docs-body p + ol { margin-top: 12px; }
 .docs-body ul, .docs-body ol { padding-left: 22px; color: var(--text-secondary); }
@@ -1907,29 +1915,4 @@ a.tile:hover b { color: var(--accent-text); text-decoration: underline; text-und
 @media (max-width: 620px) {
   .ex-btns { flex-wrap: wrap; }
   .ex-dev .cursor { right: -2px; }
-}
-
-/* ── Section header with an icon ────────────────────────────── */
-.h-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  background: var(--accent-light);
-  color: var(--accent-text);
-  margin-bottom: 14px;
-}
-.center .h-icon { margin-inline: auto; }
-
-/* Inline icon before a heading in the docs body. */
-.docs-body h2 { display: flex; align-items: center; gap: 10px; }
-.docs-body h2 > svg {
-  flex: none;
-  width: 30px;
-  height: 30px;
-  padding: 5px;
-  border-radius: 8px;
-  background: var(--accent-light);
-  color: var(--accent-text);
 }
