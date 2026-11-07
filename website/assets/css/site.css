@@ -350,13 +350,12 @@ section { padding-block: clamp(56px, 9vw, 104px); }
 .hero h1 { margin-bottom: 18px; }
 .hero .lead { margin-bottom: 28px; }
 
-/* Docs and reference pages are read, not sold to: the heading sits on the same
-   left edge as the content and gets out of its way. */
+/* Docs and reference pages are read, not sold to: a centred heading, as on the
+   landing page, in a shorter opener that gets out of the content's way. */
 .hero-doc { padding-block: clamp(36px, 5vw, 56px) 0; }
 .hero-doc h1 { font-size: clamp(2rem, 4vw, 2.75rem); margin-bottom: 10px; }
 .hero-doc .lead { margin-bottom: 0; }
 .hero-doc .btn-row { margin-top: 22px; }
-.hero-doc .hero-note { justify-content: flex-start; }
 
 /* The lockup the header hands over to. While this is on screen the
    header brand stays out of the way; see .brand-swap. */
