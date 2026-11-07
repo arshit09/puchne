@@ -1692,29 +1692,25 @@ td code { white-space: nowrap; }
 .node.off .card-icon { background: var(--bg-secondary); color: var(--text-caption); }
 
 /* ── Icon rows: a sentence's worth of meaning, in a line ────── */
-.iconrows { display: grid; gap: 10px; }
+.iconrows { display: grid; }
 .iconrow {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 13px 15px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-primary);
-  transition: border-color var(--transition), transform var(--transition);
+  padding-block: 13px;
+  border-top: 1px solid var(--border);
 }
-.iconrow:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.iconrow:first-child { border-top: 0; padding-top: 0; }
+.iconrow:last-child { padding-bottom: 0; }
 .iconrow > svg, .iconrow .ir-icon {
   flex: none;
-  width: 34px;
-  height: 34px;
-  padding: 7px;
-  border-radius: 9px;
-  background: var(--accent-light);
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
   color: var(--accent-text);
 }
-.iconrow b { display: block; font-weight: 650; color: var(--text-primary); font-size: 0.97rem; }
-.iconrow span { font-size: 0.9rem; color: var(--text-secondary); }
+.iconrow b { display: block; font-weight: 650; color: var(--text-primary); font-size: 1rem; }
+.iconrow span { font-size: 0.94rem; color: var(--text-secondary); }
 
 /* ── Icon tiles: dense, wordless-ish grid ───────────────────────
    Fixed column counts, not auto-fit. auto-fit packed as many as
@@ -1729,7 +1725,7 @@ td code { white-space: nowrap; }
   --cols-sm: 1;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: 12px;
+  gap: 28px 32px;
 }
 .tiles.t6 { --cols: 3; --cols-md: 2; }
 .tiles.t3 { --cols: 3; --cols-md: 3; }
@@ -1741,31 +1737,22 @@ td code { white-space: nowrap; }
   .tiles { grid-template-columns: repeat(var(--cols-sm), minmax(0, 1fr)); }
 }
 .tile {
-  display: block;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-primary);
-  padding: 18px 14px;
-  text-align: center;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 12px;
   color: var(--text-primary); /* tiles are often links — don't take the link colour */
-  transition: transform var(--transition), border-color var(--transition);
-}
-.tile:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-  text-decoration: none;
 }
 .tile svg {
-  margin: 0 auto 10px;
-  width: 36px;
-  height: 36px;
-  padding: 7px;
-  border-radius: 10px;
-  background: var(--accent-light);
+  grid-row: span 2;
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
   color: var(--accent-text);
 }
-.tile b { display: block; font-size: 0.92rem; font-weight: 650; }
-.tile span { display: block; font-size: 0.82rem; color: var(--text-caption); margin-top: 3px; }
+.tile b { font-size: 1rem; font-weight: 650; }
+.tile span { font-size: 0.94rem; color: var(--text-secondary); }
+a.tile:hover { text-decoration: none; }
+a.tile:hover b { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── Key caps as a visual, not a sentence ───────────────────── */
 .keys { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
