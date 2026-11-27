@@ -48,7 +48,14 @@ const HOVER_EXPAND_DELAY_DEFAULT = 200;
 let hoverExpandDelay = HOVER_EXPAND_DELAY_DEFAULT;  // ms of dwell before expanding
 const HOVER_EXPAND_FRAC  = 0.60;  // target fraction the hovered cell's span will occupy
 
+// Leaving the expanded cell doesn't collapse it at once: the pointer is
+// usually on its way to another cell, which then takes over the expansion
+// straight from this layout instead of passing back through the default
+// one. This is how long the grid waits for that cell before collapsing.
+const HOVER_COLLAPSE_GRACE = 150;
+
 let expandState = null; // { savedColFracs, savedRowFracs, cellObj } when a cell is expanded
+let collapseTimer = null;
 let hoverExpand = true;
 let hoverExpandMin = 2;
 let isClosing = false;
@@ -754,21 +761,40 @@ function computeExpandedFracs(fracs, startIdx, spanLen, expandTarget) {
   return newFracs;
 }
 
+/**
+ * Expands a cell. If another one is already expanded, the expansion moves
+ * across in a single transition: both are worked out from the same saved
+ * layout, so the grid never shows that layout on the way.
+ */
 function expandCell(cellObj) {
   if (isClosing || maximizedCell) return;
-  if (expandState) return;
+  if (expandState?.cellObj === cellObj) return;
+  cancelPendingCollapse();
   triggerTransition();
-  expandState = {
-    savedColFracs: [...colFracs],
-    savedRowFracs: [...rowFracs],
-    cellObj,
-  };
-  colFracs = computeExpandedFracs(colFracs, cellObj.col, cellObj.colSpan, HOVER_EXPAND_FRAC);
-  rowFracs = computeExpandedFracs(rowFracs, cellObj.row, 1, HOVER_EXPAND_FRAC);
+  const savedColFracs = expandState ? expandState.savedColFracs : [...colFracs];
+  const savedRowFracs = expandState ? expandState.savedRowFracs : [...rowFracs];
+  expandState = { savedColFracs, savedRowFracs, cellObj };
+  colFracs = computeExpandedFracs([...savedColFracs], cellObj.col, cellObj.colSpan, HOVER_EXPAND_FRAC);
+  rowFracs = computeExpandedFracs([...savedRowFracs], cellObj.row, 1, HOVER_EXPAND_FRAC);
   updateGridTemplate();
 }
 
+function scheduleCollapse() {
+  if (!expandState || collapseTimer) return;
+  collapseTimer = setTimeout(() => {
+    collapseTimer = null;
+    collapseCell();
+  }, HOVER_COLLAPSE_GRACE);
+}
+
+function cancelPendingCollapse() {
+  if (!collapseTimer) return;
+  clearTimeout(collapseTimer);
+  collapseTimer = null;
+}
+
 function collapseCell() {
+  cancelPendingCollapse();
   if (!expandState) return;
   triggerTransition();
   colFracs = expandState.savedColFracs;
@@ -951,11 +977,14 @@ function createCell(service, { delay = 0, isDark }) {
   });
 
   // ── Hover-to-expand ──
+  // Whichever cell is expanded stays expanded while this one waits out its
+  // dwell, then hands the expansion over (see expandCell).
   let hoverTimer = null;
   cell.addEventListener("mouseenter", () => {
+    cancelPendingCollapse();
     if (isClosing || maximizedCell) return;
     if (!hoverExpand || cellMap.length < hoverExpandMin) return;
-    if (expandState) return;
+    if (expandState?.cellObj === cellObj) return;
     hoverTimer = setTimeout(() => {
       hoverTimer = null;
       expandCell(cellObj);
@@ -967,9 +996,7 @@ function createCell(service, { delay = 0, isDark }) {
       clearTimeout(hoverTimer);
       hoverTimer = null;
     }
-    if (expandState && expandState.cellObj === cellObj) {
-      collapseCell();
-    }
+    scheduleCollapse();
   });
 
   // Booting every SPA in the same instant is the jankiest moment in the
@@ -1235,6 +1262,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
   });
+
+  // The collapse grace is only for crossing between cells; off the grid
+  // entirely there is no other cell coming, so collapse straight away.
+  gridContainer.addEventListener("mouseleave", collapseCell);
 
   // Restore a saved layout when it still fits this many services
   const layout = computeLayout(targets.length);
