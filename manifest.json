@@ -14,10 +14,11 @@
     "https://chat.openai.com/*",
     "https://claude.ai/*",
     "https://gemini.google.com/*",
-    "https://copilot.microsoft.com/*",
+    "https://copilot.com/*",
     "https://chat.deepseek.com/*",
     "https://www.perplexity.ai/*",
-    "https://grok.com/*"
+    "https://grok.com/*",
+    "https://www.google.com/*"
   ],
 
   "declarative_net_request": {

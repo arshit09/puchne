@@ -996,6 +996,7 @@ function renderServices() {
           <option value="textarea" ${service.inputType === 'textarea' ? 'selected' : ''}>Textarea</option>
           <option value="contenteditable" ${service.inputType === 'contenteditable' ? 'selected' : ''}>Contenteditable</option>
           <option value="prosemirror" ${service.inputType === 'prosemirror' ? 'selected' : ''}>ProseMirror</option>
+          <option value="lexical" ${service.inputType === 'lexical' ? 'selected' : ''}>Lexical</option>
         </select>
       `;
       const submitField = document.createElement("div");

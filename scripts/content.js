@@ -39,6 +39,7 @@ const GENERIC_INPUT_FALLBACKS = {
   textarea:        'textarea:not([aria-hidden="true"])',
   contenteditable: '[contenteditable="true"][role="textbox"]:not([aria-hidden="true"]), [contenteditable="true"]:not([aria-hidden="true"])',
   prosemirror:     'div.ProseMirror[contenteditable="true"], [contenteditable="true"][role="textbox"]:not([aria-hidden="true"])',
+  lexical:         '[data-lexical-editor="true"][contenteditable="true"], [contenteditable="true"][role="textbox"]:not([aria-hidden="true"])',
 };
 
 const GENERIC_BUTTON_FALLBACKS =
@@ -120,7 +121,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message.action === "testSelector") {
       (async () => {
         const { selector, buttonSel, inputType } = message;
-        const inputEl = selector ? document.querySelector(selector) : null;
+        const inputEl = selector ? queryRendered(selector) : null;
         if (!inputEl) {
           sendResponse({ ok: true, inputFound: false, buttonFound: null });
           return;
@@ -131,13 +132,15 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
             fillTextarea(inputEl, "Puchne test");
           } else if (inputType === "prosemirror") {
             fillProseMirror(inputEl, "Puchne test");
+          } else if (inputType === "lexical") {
+            await fillLexical(inputEl, "Puchne test");
           } else {
             fillContentEditable(inputEl, "Puchne test");
           }
         } catch {}
         // Give the page a moment to react (e.g. enable the send button)
         await new Promise((r) => setTimeout(r, 600));
-        const buttonEl = buttonSel ? document.querySelector(buttonSel) : null;
+        const buttonEl = buttonSel ? queryRendered(buttonSel) : null;
         sendResponse({
           ok: true,
           inputFound: true,
@@ -467,14 +470,16 @@ async function fillAndSubmit({
   // Step 1: Start looking for the input immediately. waitForElement is
   // MutationObserver-driven, so it resolves the moment the editor mounts —
   // sleeping waitMs first would only be dead time on top of that.
-  // If the primary selector misses (site redesign), fall back to generic patterns.
+  // If the primary selector misses (site redesign), fall back to generic
+  // patterns. The service's own selector stays in the list, so a slow page
+  // whose real editor mounts late is still caught by it.
   let matchedSel = selector;
-  let element = await waitForElement(selector);
+  let element = await waitForElement(selector, false, PRIMARY_SELECTOR_WAIT_MS);
   if (!element) {
     const fallbackSel = GENERIC_INPUT_FALLBACKS[inputType] || GENERIC_INPUT_FALLBACKS.contenteditable;
     console.warn(`[Puchne] Primary selector failed ("${selector}"), trying generic fallback: ${fallbackSel}`);
-    matchedSel = fallbackSel;
-    element = await waitForElement(fallbackSel);
+    matchedSel = `${selector}, ${fallbackSel}`;
+    element = await waitForElement(matchedSel);
   }
   if (!element) {
     return { ok: false, error: `Input not found: ${selector}` };
@@ -507,6 +512,9 @@ async function fillAndSubmit({
       break;
     case "prosemirror":
       filled = fillProseMirror(element, query);
+      break;
+    case "lexical":
+      filled = await fillLexical(element, query);
       break;
     default:
       // Fallback: try textarea first, then contenteditable
@@ -696,6 +704,50 @@ function fillProseMirror(el, query) {
 }
 
 
+/**
+ * Fills a Lexical editor (used by Copilot). Lexical keeps its own document
+ * and redraws the DOM from it, so the contenteditable route of writing a text
+ * node and announcing it with beforeinput gets the text in twice — once from
+ * the DOM change, once from the event. A paste goes through Lexical's own
+ * clipboard handling instead: one insertion that replaces the selection, with
+ * newlines becoming paragraphs.
+ *
+ * @returns {Promise<boolean>} whether any text landed in the editor
+ */
+async function fillLexical(el, query) {
+  if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") {
+    return fillTextarea(el, query);
+  }
+  try {
+    el.focus();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    // Lexical picks the DOM selection up on selectionchange, which fires
+    // asynchronously. Paste before it has, and the text lands after whatever
+    // was already in the box instead of replacing it.
+    await sleep(50);
+
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", query);
+    el.dispatchEvent(new ClipboardEvent("paste", {
+      bubbles: true,
+      cancelable: true,
+      clipboardData,
+    }));
+    await sleep(50);
+
+    // An empty Lexical editor still holds zero-width placeholder characters.
+    return el.textContent.replace(/[\u200B-\u200D\uFEFF]/g, "").trim() !== "";
+  } catch (err) {
+    console.error("[Puchne] fillLexical failed:", err);
+    return false;
+  }
+}
+
+
 // ── Submit Strategies ────────────────────────────────────────
 
 /**
@@ -773,8 +825,8 @@ async function clickSubmitButton(buttonSel) {
   const maxAttempts = 5;
 
   for (let attempt = 0; attempt <= maxAttempts; attempt++) {
-    const btn = document.querySelector(buttonSel);
-    if (btn && !btn.disabled) {
+    const btn = queryRendered(buttonSel, (el) => !el.disabled);
+    if (btn) {
       btn.click();
       return true;
     }
@@ -795,30 +847,51 @@ window.addEventListener("pagehide", () => {
 }, { once: true });
 
 /**
+ * The first element matching `selector` (and `accept`, if given) that is
+ * actually rendered, or failing that the first match at all.
+ *
+ * Plain querySelector takes whichever match comes first in the DOM. Some
+ * sites keep a hidden second copy of their composer and send button (Google
+ * AI Mode has one for follow-ups), and typing into the hidden one goes
+ * nowhere.
+ *
+ * @param {string} selector
+ * @param {(el: Element) => boolean} [accept]
+ * @returns {Element|null}
+ */
+function queryRendered(selector, accept) {
+  let firstMatch = null;
+  for (const el of document.querySelectorAll(selector)) {
+    if (accept && !accept(el)) continue;
+    if (el.getClientRects().length > 0) return el;
+    firstMatch ??= el;
+  }
+  return firstMatch;
+}
+
+/**
  * Waits for a DOM element matching `selector` to appear.
  *
  * @param {string} selector - CSS selector to wait for
  * @param {boolean} checkEnabled - If true, also ensures the element is not disabled
+ * @param {number} [timeoutMs] - Give up after this long; defaults to
+ *   MAX_RETRIES × RETRY_INTERVAL
  * @returns {Promise<Element|null>}
  */
-function waitForElement(selector, checkEnabled = false) {
+function waitForElement(selector, checkEnabled = false, timeoutMs = MAX_RETRIES * RETRY_INTERVAL) {
   return new Promise((resolve) => {
-    function getEl() {
-      const el = document.querySelector(selector);
-      if (el && (!checkEnabled || !el.disabled)) return el;
-      return null;
-    }
+    const accept = checkEnabled ? (el) => !el.disabled : undefined;
+    const getEl = () => queryRendered(selector, accept);
 
     // Check immediately
     const existing = getEl();
     if (existing) return resolve(existing);
 
-    let retries = 0;
-
     function cleanup() {
       observer.disconnect();
       _activeObservers.delete(observer);
       clearInterval(fallback);
+      clearTimeout(deadline);
     }
 
     // MutationObserver: fast, event-driven detection
@@ -840,16 +913,17 @@ function waitForElement(selector, checkEnabled = false) {
 
     // Fallback interval in case observer misses it
     const fallback = setInterval(() => {
-      retries++;
       const el = getEl();
       if (el) {
         cleanup();
         resolve(el);
-      } else if (retries >= MAX_RETRIES) {
-        cleanup();
-        resolve(null);
       }
     }, RETRY_INTERVAL);
+
+    const deadline = setTimeout(() => {
+      cleanup();
+      resolve(getEl());
+    }, timeoutMs);
   });
 }
 

@@ -48,7 +48,7 @@ const MOCKS = {
             <p class="sub">Puchne asks for one site at a time, only when you use it.</p>
           </div>
         </div>
-        <div class="mock-row"><img src="${ICON('copilot.png')}" alt=""><div><div class="n">Copilot</div><div class="h">copilot.microsoft.com</div></div></div>
+        <div class="mock-row"><img src="${ICON('copilot.png')}" alt=""><div><div class="n">Copilot</div><div class="h">copilot.com</div></div></div>
         <div class="mock-row"><img src="${ICON('grok.svg')}" alt=""><div><div class="n">Grok</div><div class="h">grok.com</div></div></div>
         <p class="sub" style="margin-top:10px">Access lets Puchne open these sites and type your prompt into them.</p>
         <div class="mock-acts">
@@ -206,7 +206,7 @@ const FLOWS = [
         from: "you", to: "worker", screen: "keys",
         mockArgs: { keys: ["Ctrl", "Shift", "X"], cap: "…or click the Puchne toolbar icon" },
         api: "chrome.commands → _execute_action → chrome.action.onClicked",
-        ref: "manifest.json:55 · scripts/background.js:702",
+        ref: "manifest.json:56 · scripts/background.js:726",
         note: "If <b>Dock as sidebar</b> is on, the worker has already called <code>sidePanel.setPanelBehavior({openPanelOnActionClick:true})</code> — Chrome then opens the side panel itself and <code>onClicked</code> never fires at all.",
       },
       {
@@ -216,7 +216,7 @@ const FLOWS = [
         mockArgs: { lines: ["// chrome.action.onClicked", "skip chrome:// edge:// about: URLs", "tabs.sendMessage(tab.id, …, {frameId: 0})"] },
         api: 'chrome.tabs.sendMessage(tab.id, { action: "toggleOverlay" }, { frameId: 0 })',
         payload: '{ action: "toggleOverlay" }',
-        ref: "scripts/background.js:702-729",
+        ref: "scripts/background.js:726-753",
         note: 'If that throws <code>"Could not establish connection"</code> — no content script in this tab yet — the worker injects the four content-script files with <code>chrome.scripting.executeScript</code> and sends the message again.',
       },
       {
@@ -225,17 +225,17 @@ const FLOWS = [
         from: "content", to: "content", screen: "compose",
         focus: { x: 15.4, y: 28.6, w: 69.3, h: 55.2 },
         api: 'container.attachShadow({ mode: "closed" }) → shadow.adoptedStyleSheets = [panel.css, overlay.css]',
-        ref: "scripts/content.js:213-276",
+        ref: "scripts/content.js:216-279",
         note: "Both stylesheets are fetched and parsed once per page, then shared by every shadow root that adopts them.",
       },
       {
         t: "Panel asks the worker which tools exist",
-        say: "The registry lives in the worker, so the panel requests it rather than importing it. What comes back is the seven built-ins plus anything you added yourself.",
+        say: "The registry lives in the worker, so the panel requests it rather than importing it. What comes back is the eight built-ins plus anything you added yourself.",
         from: "surface", to: "worker", screen: "compose",
         focus: { x: 17.9, y: 44.7, w: 64.4, h: 6.1 },
         api: 'chrome.runtime.sendMessage({ action: "getServices" })',
         payload: '// response\n{ services: [ ...AI_SERVICES, ...settings.customProviders ] }',
-        ref: "scripts/prompt-panel.js:96 · scripts/background.js:948",
+        ref: "scripts/prompt-panel.js:96 · scripts/background.js:972",
       },
       {
         t: "…and which of those sites are actually allowed",
@@ -244,7 +244,7 @@ const FLOWS = [
         focus: { x: 17.9, y: 44.7, w: 64.4, h: 6.1 },
         api: 'chrome.runtime.sendMessage({ action: "getPermissionState" }) → worker calls chrome.permissions.getAll()',
         payload: '// response\n{ grantedOrigins: ["https://chatgpt.com/*", …],\n  grantedIds:     ["chatgpt", "claude", "gemini"] }',
-        ref: "scripts/prompt-panel.js:111 · scripts/background.js:956",
+        ref: "scripts/prompt-panel.js:111 · scripts/background.js:980",
         note: "This is a message and not a direct call because <code>chrome.permissions</code> simply does not exist in a content script.",
       },
       {
@@ -287,14 +287,14 @@ const FLOWS = [
         mockArgs: { lines: ["// openAccessWindow(ids, pendingSend)", "storage.session.set({ pendingSend })", 'windows.create({ url: "pages/permissions.html?ids=copilot,grok" })'] },
         api: 'chrome.windows.create({ url: "pages/permissions.html?ids=…", type: "popup", width: 480, height: 620 })',
         store: [{ area: "session", key: "pendingSend", op: "write", shape: "{ query, serviceIds, targetIds, at: Date.now() }" }],
-        ref: "scripts/background.js:371-402",
+        ref: "scripts/background.js:395-426",
         note: "An already-open access window is re-used and re-pointed rather than stacking a second one on top.",
       },
       {
         t: "You click Continue",
         say: "This window exists solely so this one line can run legally. Chrome refuses <b>permissions.request()</b> unless it is called from an extension page, during a real click, with nothing awaited beforehand.",
         from: "you", to: "surface", screen: "access",
-        api: 'chrome.permissions.request({ origins: ["https://copilot.microsoft.com/*", "https://grok.com/*"] })',
+        api: 'chrome.permissions.request({ origins: ["https://copilot.com/*", "https://grok.com/*"] })',
         ref: "pages/permissions-page.js:97-124",
         note: "The services and origins are resolved <i>before</i> the click, on page load — awaiting anything inside the handler would spend the user gesture and Chrome would reject the request outright.",
       },
@@ -308,7 +308,7 @@ const FLOWS = [
           { area: "local", key: "grantedOrigins", op: "write", shape: '["https://chatgpt.com/*", "https://claude.ai/*", …] — the mirror content scripts read' },
           { area: "sync", key: "settings", op: "write", shape: "enabledServices — asking for a site counts as intent to use it" },
         ],
-        ref: "scripts/background.js:270-327 · 409-428",
+        ref: "scripts/background.js:294-351 · 433-452",
         note: "There is no static <code>content_scripts</code> block in the manifest at all. This single dynamic registration, rewritten on every change, is what puts the follow-up bar on an allowed AI page.",
       },
       {
@@ -318,7 +318,7 @@ const FLOWS = [
         mockArgs: { lines: ["// resumePendingSend()", "storage.session.get(pendingSend)", "storage.session.remove(pendingSend)", "if (age > 5 min) → drop it", "handleMulticast(query, targetIds)"] },
         api: "resumePendingSend() → handleMulticast(query, targetIds)",
         store: [{ area: "session", key: "pendingSend", op: "delete", shape: "read once, then removed — dropped entirely if older than 5 minutes" }],
-        ref: "scripts/background.js:435-450",
+        ref: "scripts/background.js:459-474",
         note: "By five minutes you have moved on, and firing a forgotten prompt at six tabs is worse than losing it.",
       },
       {
@@ -327,7 +327,7 @@ const FLOWS = [
         from: "worker", to: "worker", screen: "worker",
         mockArgs: { lines: ["// handleMulticast(query, ids)", "resolveTargets(settings, ids)", "  ← merges settings.customSelectors[id]", "partitionTargets(targets)", "  → { allowed, blocked }"] },
         api: "resolveTargets(settings, ids) → partitionTargets(targets)",
-        ref: "scripts/background.js:209-222 · 1329-1351",
+        ref: "scripts/background.js:233-246 · 1353-1375",
         note: "Blocked services are recorded as failed rather than silently dropped — this is the path a permission revoked <i>between</i> composing and sending takes.",
       },
       {
@@ -336,7 +336,7 @@ const FLOWS = [
         from: "worker", to: "surface", screen: "worker",
         mockArgs: { lines: ["// settings.gridView === true", 'tabs.create({ url: runtime.getURL("pages/grid.html"), active: true })', "  → tab 42"] },
         api: 'chrome.tabs.create({ url: chrome.runtime.getURL("pages/grid.html"), active: true })',
-        ref: "scripts/background.js:1354-1357",
+        ref: "scripts/background.js:1378-1381",
       },
       {
         t: "The grid's payload is written, keyed by tab id",
@@ -348,7 +348,7 @@ const FLOWS = [
           { area: "local", key: "gridData_42", op: "write", shape: "{ query, autoSubmit, cookieConsent, delayMs,\n  targets: [{ id, name, url, inputType, selector,\n              submitType, buttonSel, waitMs, iconPath, iconPathDark }] }" },
           { area: "session", key: "sendStatus", op: "write", shape: '{ id, query, mode: "grid", gridTabId: 42, startedAt,\n  services: [{ id, name, url, status: "pending" }] }' },
         ],
-        ref: "scripts/background.js:1357-1381",
+        ref: "scripts/background.js:1381-1405",
         note: "Keyed by tab id so reloading the grid re-renders the same layout. The key is deleted in <code>chrome.tabs.onRemoved</code>, and any survivors are swept on the next browser start.",
       },
       {
@@ -365,7 +365,7 @@ const FLOWS = [
       },
       {
         t: "Cells are built and the iframes navigate, staggered",
-        say: "Booting seven single-page apps in the same instant is the jankiest moment in the whole product, so each iframe's navigation is held back 200 ms behind the last. Each cell then has 12 seconds to load before it gives up and shows an error.",
+        say: "Booting eight single-page apps in the same instant is the jankiest moment in the whole product, so each iframe's navigation is held back 200 ms behind the last. Each cell then has 12 seconds to load before it gives up and shows an error.",
         from: "surface", to: "site", screen: "grid",
         focus: { x: 0.3, y: 11.1, w: 33, h: 82.4 },
         api: "createCell(service, { delay: i * GRID_STAGGER_MS }) → iframe.src = service.url",
@@ -377,7 +377,7 @@ const FLOWS = [
         from: "site", to: "surface", screen: "grid",
         api: "declarativeNetRequest — modifyHeaders: remove X-Frame-Options, Content-Security-Policy",
         payload: '{ "condition": { "urlFilter": "||claude.ai", "resourceTypes": ["sub_frame"] },\n  "action": { "type": "modifyHeaders", "responseHeaders": [\n    { "header": "X-Frame-Options", "operation": "remove" },\n    { "header": "Content-Security-Policy", "operation": "remove" } ] } }',
-        ref: "rules/grid_headers.json · manifest.json:23",
+        ref: "rules/grid_headers.json · manifest.json:24",
         note: "The permission is <code>declarativeNetRequestWithHostAccess</code>, so a rule is inert on any site you haven't allowed. Nothing else about the response is touched, and no request body is ever read.",
       },
       {
@@ -394,7 +394,7 @@ const FLOWS = [
         from: "worker", to: "content", screen: "worker",
         mockArgs: { lines: ["// injectIntoGridFrame(tabId, target, query, opts)", "webNavigation.getAllFrames({ tabId: 42 })", "  → frameId 7  (https://claude.ai/…)", "scripting.executeScript → cookie-dismiss.js", "scripting.executeScript → 4 content-script files"] },
         api: "chrome.webNavigation.getAllFrames({ tabId }) → chrome.scripting.executeScript({ target: { tabId, frameIds: [frameId] } })",
-        ref: "scripts/background.js:1195-1230",
+        ref: "scripts/background.js:1219-1254",
         note: "cookie-dismiss.js retries 10 times at 800 ms and also watches for banners injected later — it clicks accept or reject depending on Settings › Behavior.",
       },
       {
@@ -404,7 +404,7 @@ const FLOWS = [
         mockArgs: { name: "Claude", icon: "claude.png", text: "" },
         api: "chrome.tabs.sendMessage(tabId, { action: 'fillQuery', … }, { frameId })",
         payload: '{ action: "fillQuery",\n  query: "Explain quantum computing like I\'m 12 …",\n  autoSubmit: true,\n  waitMs: 2000,\n  inputType: "prosemirror",\n  selector: \'div.ProseMirror[contenteditable="true"], …\',\n  submitType: "button",\n  buttonSel: \'button[aria-label="Send message"], …\' }',
-        ref: "scripts/background.js:1231-1256",
+        ref: "scripts/background.js:1255-1280",
         note: "The worker arms a 15 second timeout on this message. If the frame never answers, the service is recorded as failed rather than hanging the whole send.",
       },
       {
@@ -413,7 +413,7 @@ const FLOWS = [
         from: "content", to: "site", screen: "frame",
         mockArgs: { name: "Claude", icon: "claude.png", text: "" },
         api: "waitForElement(selector) — MutationObserver + 1 s poll × 30, then GENERIC_INPUT_FALLBACKS",
-        ref: "scripts/content.js:458-493 · 804-854",
+        ref: "scripts/content.js:461-498 · 881-928",
         note: "<b>A genuine gotcha:</b> Settings shows a “delay before typing” of 2000 ms, but the content script applies <code>Math.min(waitMs, SETTLE_CAP_MS)</code> — capped at <b>300 ms</b>. The observer is what actually does the waiting; the setting only sizes the settle window <i>after</i> the editor is found.",
       },
       {
@@ -423,7 +423,7 @@ const FLOWS = [
         mockArgs: { name: "Claude", icon: "claude.png", text: "Explain quantum computing like I'm 12 — one analogy, no jargon." },
         api: "fillTextarea · fillContentEditable · fillProseMirror",
         payload: '// textarea        → the native value setter, then input + change\n// contenteditable → a text node, then beforeinput + input + textInput\n// prosemirror     → an InputEvent carrying a DataTransfer,\n//                   inputType: "insertFromPaste"',
-        ref: "scripts/content.js:557-696",
+        ref: "scripts/content.js:565-704",
       },
       {
         t: "It presses send",
@@ -431,7 +431,7 @@ const FLOWS = [
         from: "content", to: "site", screen: "frame",
         mockArgs: { name: "Claude", icon: "claude.png", text: "Explain quantum computing like I'm 12 — one analogy, no jargon.", sent: true },
         api: "clickSubmitButton(buttonSel) — 6 attempts × 300 ms → else pressEnter(el)",
-        ref: "scripts/content.js:706-785",
+        ref: "scripts/content.js:758-837",
       },
       {
         t: "The result comes back and is recorded",
@@ -440,7 +440,7 @@ const FLOWS = [
         mockArgs: { lines: ["// stateFromResult(response) → markService(id, patch)", "{ ok: true, filled: true, submitted: true }", '  → status: "submitted"'] },
         api: "stateFromResult(result) → markService(serviceId, patch)",
         store: [{ area: "session", key: "sendStatus", op: "write", shape: 'services[i] = { …, status: "submitted", error: null, needsPermission: false }' }],
-        ref: "scripts/background.js:519-532 · 1106-1111",
+        ref: "scripts/background.js:543-556 · 1130-1135",
         note: "<b>Nothing in the UI renders sendStatus today.</b> It exists so the worker can re-run a single service (<code>retryService</code>) and so the toolbar badge knows whether anything failed. The delivery list that used to show it has been removed.",
       },
     ],
@@ -458,7 +458,7 @@ const FLOWS = [
         from: "you", to: "storage", screen: "setBehav",
         api: "settings.gridView === false",
         store: [{ area: "sync", key: "settings", op: "write", shape: "gridView: false" }],
-        ref: "pages/options.js:1445 · scripts/background.js:1354",
+        ref: "pages/options.js:1446 · scripts/background.js:1378",
       },
       {
         t: "One tab per service, all at once",
@@ -466,7 +466,7 @@ const FLOWS = [
         from: "worker", to: "site", screen: "worker",
         mockArgs: { lines: ["// handleMulticast — tabs branch", "Promise.all(targets.map(s =>", "  tabs.create({ url: s.url, active: false })", "))"] },
         api: "Promise.all(targets.map(s => chrome.tabs.create({ url: s.url, active: false })))",
-        ref: "scripts/background.js:1390-1396",
+        ref: "scripts/background.js:1414-1420",
       },
       {
         t: "The session is recorded — in session storage, on purpose",
@@ -475,7 +475,7 @@ const FLOWS = [
         mockArgs: { lines: ["storage.session.set({ activeSessionTabs })", "// NOT storage.local — see the note"] },
         api: "chrome.storage.session.set({ activeSessionTabs })",
         store: [{ area: "session", key: "activeSessionTabs", op: "write", shape: "[{ tabId: 88, target: { id, name, url, selector, … } }, …]" }],
-        ref: "scripts/background.js:1401-1402",
+        ref: "scripts/background.js:1425-1426",
         note: "Tab ids are recycled after a restart. A persisted list would attach the follow-up bar to whatever unrelated tab inherited the number.",
       },
       {
@@ -483,21 +483,21 @@ const FLOWS = [
         say: "If Settings › Behavior › Group tabs is on, Chrome bundles them under a blue group labelled “Puchne”.",
         from: "worker", to: "site", screen: "tabs",
         api: 'chrome.tabs.group({ tabIds }) → chrome.tabGroups.update(groupId, { title: "Puchne", color: "blue", collapsed: false })',
-        ref: "scripts/background.js:1405-1417",
+        ref: "scripts/background.js:1429-1441",
       },
       {
         t: "The first tab is activated immediately",
         say: "Before any injection has begun — so you can see that something is happening rather than staring at the page you were on.",
         from: "worker", to: "you", screen: "tabs",
         api: "chrome.tabs.update(tabs[0].id, { active: true })",
-        ref: "scripts/background.js:1424",
+        ref: "scripts/background.js:1448",
       },
       {
         t: "If asked, every tab is woken before anything is typed",
         say: "With Settings › Behavior › Cycle tabs once on, the worker walks the new tabs in the order it opened them, resting <b>CYCLE_DWELL_MS</b> on each, then hands you back to the first. It runs here, before a single character has been typed into anything, and that order is the point: some sites don't start rendering until their tab is actually looked at, and browsers that suspend background tabs never let them finish. Waking them all first means the next step goes hunting for a composer on a page that has actually painted.",
         from: "worker", to: "you", screen: "tabs",
         api: "await cycleThroughTabs(tabs) → chrome.tabs.update(id, { active: true }) per tab, CYCLE_DWELL_MS apart, then back to tabs[0]",
-        ref: "scripts/background.js:1431 · 1539-1560",
+        ref: "scripts/background.js:1455 · 1563-1584",
         note: "The walk is awaited deliberately: injection must not begin until it is over, or a tab would be switched away from while the content script is focusing and filling its editor. Off by default, and tabs-only — the grid is a single tab, so there is nothing to cycle. A one-tool send skips it too, and a tab closed mid-walk is stepped over rather than aborting the rest.",
       },
       {
@@ -506,14 +506,14 @@ const FLOWS = [
         from: "worker", to: "content", screen: "worker",
         mockArgs: { lines: ["// per tab, in parallel", "waitForTabLoad(tabId)        // 10 s cap", "ensureContentScript(tabId)", 'tabs.sendMessage(… "checkLogin")', "injectQuery(tabId, service, …)  // 15 s cap"] },
         api: "waitForTabLoad → ensureContentScript → checkLogin → injectQuery",
-        ref: "scripts/background.js:1434-1449",
+        ref: "scripts/background.js:1458-1473",
       },
       {
         t: "If a site wants a login, a toast says so",
         say: "The check is deliberately conservative: it only fires when the composer <i>never</i> appears within 5 seconds and a sign-in marker is visible on the page. And it only runs in tabs Puchne opened itself.",
         from: "content", to: "you", screen: "toast",
         api: "initLoginCheck() → PuchneLoginToast",
-        ref: "scripts/content.js:951-1017",
+        ref: "scripts/content.js:1025-1091",
         note: "Dismisses itself after 12 seconds, pauses that timer while you hover it, and is a fixed-position corner card that never touches the host page's layout or scroll.",
       },
       {
@@ -525,7 +525,7 @@ const FLOWS = [
           { area: "session", key: "activeSessionTabs", op: "read", shape: "cheap local check first — avoids waking the service worker" },
           { area: "local", key: "followUpBar", op: "read", shape: '{ "https://claude.ai": { left, top, collapsed } } — placement remembered per origin' },
         ],
-        ref: "scripts/content.js:1465-1487",
+        ref: "scripts/content.js:1539-1561",
         note: "The bar defaults to the bottom <b>right</b>. Bottom-centre sat directly on top of ChatGPT's and Claude's own composers. Anything dragged off-screen is clamped back into view on resize.",
       },
       {
@@ -534,7 +534,7 @@ const FLOWS = [
         from: "worker", to: "you", screen: "worker",
         mockArgs: { lines: ["const failures = results.filter(…)", 'action.setBadgeText({ text: "!" })', 'action.setBadgeBackgroundColor({ color: "#e74c3c" })', "setTimeout(clear, 10_000)"] },
         api: 'chrome.action.setBadgeText({ text: "!" })',
-        ref: "scripts/background.js:1456-1466",
+        ref: "scripts/background.js:1480-1490",
         note: "Only the tabs path and the follow-up path set the badge. The grid path never does.",
       },
       {
@@ -547,7 +547,7 @@ const FLOWS = [
           { area: "session", key: "activeSessionTabs", op: "write", shape: "filtered; the key is removed entirely once the last session tab closes" },
           { area: "local", key: "gridData_<tabId>", op: "delete", shape: "deleted with the tab" },
         ],
-        ref: "scripts/background.js:653-696",
+        ref: "scripts/background.js:677-720",
       },
     ],
   },
@@ -564,7 +564,7 @@ const FLOWS = [
         from: "you", to: "worker", screen: "followup",
         api: 'chrome.runtime.sendMessage({ action: "followUpMulticast", query, tabs })',
         payload: '{ action: "followUpMulticast",\n  query: "Now give me the version for a physicist.",\n  tabs: [{ tabId: 88, target: {…} }, …] }',
-        ref: "scripts/content.js:1380-1401",
+        ref: "scripts/content.js:1454-1475",
       },
       {
         t: "The worker prefers its own list over yours",
@@ -573,7 +573,7 @@ const FLOWS = [
         mockArgs: { lines: ["const { activeSessionTabs } = await storage.session.get(…)", "const sessionTabs = activeSessionTabs?.length", "  ? activeSessionTabs", "  : tabsFromSender"] },
         api: 'chrome.storage.session.get("activeSessionTabs")',
         store: [{ area: "session", key: "activeSessionTabs", op: "read", shape: "the authoritative list — kept pruned by chrome.tabs.onRemoved" }],
-        ref: "scripts/background.js:1627-1638",
+        ref: "scripts/background.js:1651-1662",
       },
       {
         t: "A follow-up gets its own status record",
@@ -582,7 +582,7 @@ const FLOWS = [
         mockArgs: { lines: ['startSendStatus(query, targets, "tabs")'] },
         api: "startSendStatus(query, sessionTabs.map(t => t.target), 'tabs')",
         store: [{ area: "session", key: "sendStatus", op: "write", shape: '{ id, query, mode: "tabs", startedAt, services: [ …all pending… ] }' }],
-        ref: "scripts/background.js:1641",
+        ref: "scripts/background.js:1665",
       },
       {
         t: "Access is re-checked, because a session outlives it",
@@ -590,7 +590,7 @@ const FLOWS = [
         from: "worker", to: "worker", screen: "worker",
         mockArgs: { lines: ["const granted = await grantedOrigins()", "activeTabs = sessionTabs.filter(t =>", "  isServiceGranted(t.target, granted))", "markBlocked(the rest)"] },
         api: "grantedOrigins() → isServiceGranted(target, granted)",
-        ref: "scripts/background.js:1643-1653",
+        ref: "scripts/background.js:1667-1677",
       },
       {
         t: "Injected with no wait at all",
@@ -598,7 +598,7 @@ const FLOWS = [
         from: "worker", to: "content", screen: "frame",
         mockArgs: { name: "Claude", icon: "claude.png", text: "Now give me the version for a physicist.", sent: true },
         api: "injectQuery(tabId, target, query, autoSubmit, /* waitMs */ 0)",
-        ref: "scripts/background.js:1666",
+        ref: "scripts/background.js:1690",
       },
       {
         t: "In the grid, it's the header box instead",
@@ -631,7 +631,7 @@ const FLOWS = [
         from: "you", to: "worker", screen: "ctx",
         focus: { x: 26.4, y: 65, w: 22, h: 4.8 },
         api: 'chrome.contextMenus.create({ id: "puchne-ask-selection", contexts: ["selection"] })',
-        ref: "scripts/background.js:733-752",
+        ref: "scripts/background.js:757-776",
         note: "The same handler is reached from <kbd>Ctrl+Shift+S</kbd> via <code>chrome.commands.onCommand</code>. Both funnel into <code>handleAskPuchne</code>.",
       },
       {
@@ -642,7 +642,7 @@ const FLOWS = [
         api: 'chrome.tabs.sendMessage(tabId, { action: "getSelectionOrPage" }, { frameId })',
         payload: '// response\n{ selectionText, title, url,\n  text: document.body.innerText.replace(/\\s+/g," ").slice(0, 2500) }\n\n// becomes\n"About this page (Title - URL):\\n\\n<text>\\n\\n' +
           'Can you summarize and explain key points from this page?"',
-        ref: "scripts/content.js:75-85 · scripts/background.js:754-772",
+        ref: "scripts/content.js:76-86 · scripts/background.js:778-796",
       },
       {
         t: "One setting decides what happens next",
@@ -650,7 +650,7 @@ const FLOWS = [
         from: "worker", to: "storage", screen: "setAsk",
         api: 'settings.askAction — "panel" | "direct"',
         store: [{ area: "sync", key: "settings", op: "read", shape: 'askAction: "panel", askTargetMode: "enabled" | "custom", askTargetIds: []' }],
-        ref: "scripts/background.js:785-792",
+        ref: "scripts/background.js:809-816",
       },
       {
         t: "Panel mode — three fallbacks deep",
@@ -659,7 +659,7 @@ const FLOWS = [
         focus: { x: 17.9, y: 56.7, w: 64.4, h: 16.2 },
         api: 'chrome.tabs.sendMessage(tab.id, { action: "openOverlayWithPrompt", promptText }, { frameId: 0 })',
         store: [{ area: "session", key: "pendingPrompt", op: "write", shape: "the prompt text — read once by the panel on init, then deleted" }],
-        ref: "scripts/background.js:866-909 · scripts/prompt-panel.js:600-610",
+        ref: "scripts/background.js:890-933 · scripts/prompt-panel.js:600-610",
       },
       {
         t: "Direct mode — the worker does the panel's job",
@@ -668,7 +668,7 @@ const FLOWS = [
         mockArgs: { lines: ["// sendPromptDirect(tab, promptText, settings)", "askTargetIds(settings)   // custom set or enabled", "partitionTargets(targets)", "addToHistory(promptText, settings)", "handleMulticast(promptText, ids)"] },
         api: "askTargetIds(settings) → partitionTargets → addToHistory → handleMulticast",
         store: [{ area: "local", key: "promptHistory", op: "write", shape: "same shape and ordering the panel writes — newest first, de-duplicated, trimmed" }],
-        ref: "scripts/background.js:818-864",
+        ref: "scripts/background.js:842-888",
         note: "Nothing to send to, or no site access at all, falls back to the panel — silently dropping the text after a right-click would look like the menu item did nothing.",
       },
       {
@@ -676,7 +676,7 @@ const FLOWS = [
         say: "<code>handleMulticast</code> is the same function the compose panel calls. Everything downstream — grid or tabs, injection, status — is identical.",
         from: "worker", to: "site", screen: "grid",
         api: "handleMulticast(promptText, ids)",
-        ref: "scripts/background.js:1329",
+        ref: "scripts/background.js:1353",
       },
     ],
   },
@@ -701,7 +701,7 @@ const FLOWS = [
         say: "There is no Save button. Each change schedules a write 300 ms later, so dragging a slider produces one storage write rather than fifty.",
         from: "you", to: "surface", screen: "setBehav",
         api: "save() → clearTimeout → setTimeout(_doSave, 300)",
-        ref: "pages/options.js:1427-1430",
+        ref: "pages/options.js:1428-1431",
       },
       {
         t: "The write re-reads first, so nothing is clobbered",
@@ -709,7 +709,7 @@ const FLOWS = [
         from: "surface", to: "storage", screen: "setBehav",
         api: "const stored = await chrome.storage.sync.get('settings'); … chrome.storage.sync.set({ settings })",
         store: [{ area: "sync", key: "settings", op: "write", shape: "{ ...stored.settings, ...this page's 24 keys } — serviceOrder survives" }],
-        ref: "pages/options.js:1435-1468",
+        ref: "pages/options.js:1436-1469",
         note: "The compose panel does the mirror image of this: <code>saveSettings()</code> writes only <code>enabledServices</code> and <code>serviceOrder</code>, merged into whatever the options page last wrote.",
       },
       {
@@ -717,7 +717,7 @@ const FLOWS = [
         say: "Docking as a sidebar isn't just a stored flag — it changes what clicking the toolbar icon does, and only the worker can tell Chrome that.",
         from: "surface", to: "worker", screen: "setAppear",
         api: 'chrome.runtime.sendMessage({ action: "setSidebarMode", useSidebar }) → chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick })',
-        ref: "scripts/background.js:577-584 · 993-996",
+        ref: "scripts/background.js:601-608 · 1017-1020",
       },
       {
         t: "History is trimmed to the new limit right away",
@@ -725,7 +725,7 @@ const FLOWS = [
         from: "surface", to: "storage", screen: "setAppear",
         api: "chrome.storage.local.set({ promptHistory: history.slice(0, settings.historyLimit) })",
         store: [{ area: "local", key: "promptHistory", op: "write", shape: "sliced to historyLimit (default 20)" }],
-        ref: "pages/options.js:1470-1479",
+        ref: "pages/options.js:1471-1480",
       },
       {
         t: "Testing a custom tool opens a real hidden tab",
@@ -734,7 +734,7 @@ const FLOWS = [
         mockArgs: { lines: ['// action: "testService"', "isServiceGranted(…) || bail with a reason", "tabs.create({ url, active: false })", "waitForTabLoad → ensureContentScript", "sleep(min(waitMs, 5000))", 'tabs.sendMessage(… "testSelector")', "finally → tabs.remove(tab.id)"] },
         api: 'chrome.runtime.sendMessage({ action: "testService", url, selector, buttonSel, inputType, waitMs })',
         payload: '// response\n{ ok: true, inputFound: true, buttonFound: true }',
-        ref: "scripts/background.js:1034-1082 · scripts/content.js:120-148",
+        ref: "scripts/background.js:1058-1106 · scripts/content.js:121-151",
         note: "Access is checked up front on purpose: opening the tab would work without it, but injecting the test into it would not — so it says why instead of reporting a mystery failure.",
       },
       {
@@ -746,7 +746,7 @@ const FLOWS = [
           { area: "sync", key: "settings", op: "write", shape: "replaced wholesale with DEFAULTS" },
           { area: "local", key: "promptHistory", op: "delete", shape: "removed" },
         ],
-        ref: "pages/options.js:1504-1513",
+        ref: "pages/options.js:1505-1514",
       },
     ],
   },
@@ -764,7 +764,7 @@ const FLOWS = [
         mockArgs: { lines: ["// chrome.runtime.onInstalled — reason: install", "storage.sync.set({ settings })", "contextMenus.create × 2", 'storage.local.remove("activeSessionTabs")  // legacy key'] },
         api: "chrome.runtime.onInstalled → chrome.storage.sync.set({ settings })",
         store: [{ area: "sync", key: "settings", op: "write", shape: "the DEFAULTS object — enabledServices: chatgpt, claude, gemini · gridView: true · autoSubmit: true · theme: system" }],
-        ref: "scripts/background.js:615-626",
+        ref: "scripts/background.js:639-650",
         note: "Zero websites are granted at this point. The install prompt asks for no host access at all.",
       },
       {
@@ -777,7 +777,7 @@ const FLOWS = [
           { area: "sync", key: "settings", op: "write", shape: 'theme: "system"' },
           { area: "local", key: "themeSystemMigrated", op: "write", shape: "true — a one-shot latch, so anyone who then picks light or dark keeps it" },
         ],
-        ref: "scripts/background.js:637-647",
+        ref: "scripts/background.js:661-671",
       },
       {
         t: "On every worker startup: session storage is opened up",
@@ -785,7 +785,7 @@ const FLOWS = [
         from: "worker", to: "storage", screen: "worker",
         mockArgs: { lines: ["// top-level IIFE, runs on every respawn", "storage.session.setAccessLevel({", '  accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS" })'] },
         api: 'chrome.storage.session.setAccessLevel({ accessLevel: "TRUSTED_AND_UNTRUSTED_CONTEXTS" })',
-        ref: "scripts/background.js:587-612",
+        ref: "scripts/background.js:611-636",
         note: "This is what lets the follow-up bar check for a live session without a round-trip to the worker — that read is served by the browser process and costs nothing on an ordinary page load.",
       },
       {
@@ -795,7 +795,7 @@ const FLOWS = [
         mockArgs: { lines: ["await syncHostAccess()", "  permissions.getAll()", "  storage.local.set({ grantedOrigins })", "  registerServiceScripts(granted)", "await applySidebarMode(settings.useSidebar)"] },
         api: "syncHostAccess() → chrome.permissions.getAll() → registerServiceScripts(granted)",
         store: [{ area: "local", key: "grantedOrigins", op: "write", shape: "rewritten from the real permission set on every startup" }],
-        ref: "scripts/background.js:270-327 · 587-595",
+        ref: "scripts/background.js:294-351 · 611-619",
       },
       {
         t: "Stale grid payloads are swept",
@@ -804,7 +804,7 @@ const FLOWS = [
         mockArgs: { lines: ["// chrome.runtime.onStartup", "const all = await storage.local.get(null)", 'stale = keys.filter(k => k.startsWith("gridData_"))', "storage.local.remove(stale)"] },
         api: "chrome.runtime.onStartup → chrome.storage.local.remove(staleKeys)",
         store: [{ area: "local", key: "gridData_*", op: "delete", shape: "every key with the gridData_ prefix" }],
-        ref: "scripts/background.js:661-665",
+        ref: "scripts/background.js:685-689",
         note: "<code>activeSessionTabs</code> needs no sweep — it lives in session storage, which dies with the browser anyway.",
       },
       {
@@ -813,7 +813,7 @@ const FLOWS = [
         from: "worker", to: "worker", screen: "worker",
         mockArgs: { lines: ["// MV3: no persistent background page", "// every listener must survive a cold respawn", "// every piece of state lives in chrome.storage"] },
         api: "Manifest V3 service worker lifecycle",
-        ref: "manifest.json:37-39",
+        ref: "manifest.json:38-40",
         note: "It also explains a pattern you see repeatedly in the source: read-modify-write on storage is funnelled through a serialising promise queue, because several respawned listeners can race on the same key.",
       },
     ],
@@ -943,28 +943,30 @@ const REGISTRY = [
   ["chatgpt", "ChatGPT", "chatgpt.com/", "prosemirror", "button", "#prompt-textarea → [data-testid] → div.ProseMirror", "chatgpt.com/* + chat.openai.com/*"],
   ["claude", "Claude", "claude.ai/new", "prosemirror", "button", "div.ProseMirror[contenteditable] → [data-testid] → [contenteditable]", "claude.ai/*"],
   ["gemini", "Gemini", "gemini.google.com/app", "contenteditable", "button", ".ql-editor → [data-testid] → [contenteditable][role=textbox]", "gemini.google.com/*"],
-  ["copilot", "Copilot", "copilot.microsoft.com/", "textarea", "enter", "#userInput → textarea[name] → [data-testid] → placeholder match", "copilot.microsoft.com/*"],
+  ["copilot", "Copilot", "copilot.com/", "lexical", "button", "#m365-chat-editor-target-element → [data-lexical-editor] → aria-label match", "copilot.com/*"],
   ["deepseek", "DeepSeek", "chat.deepseek.com/", "textarea", "enter", "textarea#chat-input → placeholder match → any textarea", "chat.deepseek.com/*"],
   ["perplexity", "Perplexity", "www.perplexity.ai/", "contenteditable", "button", "#ask-input → [data-testid] → placeholder match", "www.perplexity.ai/*"],
-  ["grok", "Grok", "grok.com/", "prosemirror", "button", 'div.ProseMirror[aria-label="Ask Grok anything"] → textarea → [contenteditable]', "grok.com/*"],
+  ["grok", "Grok", "grok.com/", "prosemirror", "button", 'div.ProseMirror[aria-label*="Grok"] → textarea[aria-label*="Grok"] → .query-bar-editor', "grok.com/*"],
+  ["google-ai-mode", "Google AI Mode", "www.google.com/search?udm=50", "textarea", "button", '[data-xid*="input-plate"] textarea → textarea[aria-label="Ask anything"]', "www.google.com/*"],
 ];
 
 /* ── Timings ───────────────────────────────────────────────── */
 const TIMINGS = [
+  ["PRIMARY_SELECTOR_WAIT_MS", "5 s", "How long a service's own selector has the page to itself before the generic fallbacks may answer too.", "constants.js:9-12"],
   ["MAX_RETRIES × RETRY_INTERVAL", "30 × 1 s", "How long the content script hunts for a composer before giving up.", "constants.js:7-8"],
-  ["SETTLE_CAP_MS", "300 ms", "Hard cap on the settle wait after the composer is found — this is what overrides the 2000 ms “delay” setting.", "constants.js:10"],
-  ["SUBMIT_DELAY", "100 ms", "Pause between filling the box and pressing send.", "constants.js:9"],
-  ["clickSubmitButton", "6 × 300 ms ≈ 1.5 s", "Retries clicking send, because most sites enable the button a beat after they see input.", "content.js:770-785"],
-  ["GRID_STAGGER_MS", "200 ms", "Gap between grid iframe navigations, so seven SPAs don't boot in the same frame.", "constants.js:11"],
+  ["SETTLE_CAP_MS", "300 ms", "Hard cap on the settle wait after the composer is found — this is what overrides the 2000 ms “delay” setting.", "constants.js:14"],
+  ["SUBMIT_DELAY", "100 ms", "Pause between filling the box and pressing send.", "constants.js:13"],
+  ["clickSubmitButton", "6 × 300 ms ≈ 1.5 s", "Retries clicking send, because most sites enable the button a beat after they see input.", "content.js:822-837"],
+  ["GRID_STAGGER_MS", "200 ms", "Gap between grid iframe navigations, so eight SPAs don't boot in the same frame.", "constants.js:15"],
   ["iframe load timeout", "12 s", "Per grid cell, before it shows “could not be embedded”.", "grid.js:993-1000"],
-  ["GRID_DATA_WAIT_MS", "5 s", "How long the grid page waits for the worker to write its payload.", "constants.js:16"],
-  ["TAB_LOAD_TIMEOUT", "10 s", "Longest wait for a tab to reach status “complete”.", "constants.js:12"],
-  ["INJECT_TIMEOUT_MS", "15 s", "Per-tab safety net on the fillQuery message, so Promise.allSettled can't hang.", "constants.js:13"],
-  ["CYCLE_DWELL_MS", "400 ms", "Pause on each tab while cycling — long enough for a site to notice it is visible, short enough that the round trip isn't a slideshow.", "constants.js:14"],
-  ["PENDING_SEND_MAX_AGE_MS", "5 min", "After this, a send parked behind a permission prompt is dropped rather than fired.", "constants.js:29"],
-  ["LOGIN_TOAST_MS", "12 s", "How long the sign-in toast stays up. Paused while you hover it.", "content.js:868"],
+  ["GRID_DATA_WAIT_MS", "5 s", "How long the grid page waits for the worker to write its payload.", "constants.js:20"],
+  ["TAB_LOAD_TIMEOUT", "10 s", "Longest wait for a tab to reach status “complete”.", "constants.js:16"],
+  ["INJECT_TIMEOUT_MS", "15 s", "Per-tab safety net on the fillQuery message, so Promise.allSettled can't hang.", "constants.js:17"],
+  ["CYCLE_DWELL_MS", "400 ms", "Pause on each tab while cycling — long enough for a site to notice it is visible, short enough that the round trip isn't a slideshow.", "constants.js:18"],
+  ["PENDING_SEND_MAX_AGE_MS", "5 min", "After this, a send parked behind a permission prompt is dropped rather than fired.", "constants.js:33"],
+  ["LOGIN_TOAST_MS", "12 s", "How long the sign-in toast stays up. Paused while you hover it.", "content.js:942"],
   ["cookie-dismiss retries", "10 × 800 ms", "Plus a MutationObserver for banners injected later.", "cookie-dismiss.js:134-160"],
-  ["options save debounce", "300 ms", "Batches rapid setting changes into one storage write.", "options.js:1429"],
+  ["options save debounce", "300 ms", "Batches rapid setting changes into one storage write.", "options.js:1430"],
   ["MAX_HISTORY", "20", "Default recents cap. Configurable in Settings › Appearance.", "constants.js:6"],
 ];
 
@@ -974,6 +976,6 @@ const GLOSSARY = [
   ["Why three ways to type?", "Modern chat UIs are React, Quill or ProseMirror. Setting <code>.value</code> updates the DOM but not the framework's state, so the send button stays disabled and the text vanishes on the next render. Textareas get the native value setter (which React's synthetic system does observe), contenteditables get a real text node plus <code>beforeinput</code>/<code>input</code>, and ProseMirror gets an <code>InputEvent</code> carrying a <code>DataTransfer</code> — i.e. it is told a paste happened."],
   ["Why does the grid need header stripping?", "Every one of these sites sends <code>X-Frame-Options</code> or a frame-ancestors CSP that forbids embedding. Eight declarativeNetRequest rules strip those two response headers, on sub-frame requests only, and only for hosts you granted. Nothing else about the response is modified and no request body is ever read."],
   ["What is FLIP, and why is it everywhere?", "First–Last–Invert–Play: measure where things are, move them, measure again, snap them back with a transform, then animate the transform away. It is how chips reorder while you drag and how grid cells swap. The reorder itself always happens; the animation is only the travel, which is why every FLIP block starts with an early return on <code>prefers-reduced-motion</code>."],
-  ["Why so many promise queues?", "The service worker gets torn down and respawned constantly, and several of its listeners can fire at once — seven injections finishing together, or a tab group closing and firing <code>onRemoved</code> once per tab. Read-modify-write on a storage key is not atomic, so <code>sendStatusQueue</code>, <code>hostAccessQueue</code> and <code>sessionPruneQueue</code> each serialise their own key."],
+  ["Why so many promise queues?", "The service worker gets torn down and respawned constantly, and several of its listeners can fire at once — eight injections finishing together, or a tab group closing and firing <code>onRemoved</code> once per tab. Read-modify-write on a storage key is not atomic, so <code>sendStatusQueue</code>, <code>hostAccessQueue</code> and <code>sessionPruneQueue</code> each serialise their own key."],
   ["Theme: preference vs resolved", "The stored value is <code>system | light | dark</code>; the stylesheets only ever see <code>light | dark</code>. <code>applyTheme()</code> writes both — <code>data-theme</code> for CSS and <code>data-theme-pref</code> so a surface can tell “dark because you asked” from “dark because the OS is”. A <code>matchMedia</code> watcher repaints open surfaces when the OS flips, which matters because chips carry theme-specific service logos."],
 ];

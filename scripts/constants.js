@@ -6,6 +6,10 @@
 var MAX_HISTORY        = 20;      // Default max prompt history entries stored
 var MAX_RETRIES        = 30;      // Injection retries for slow-loading SPAs
 var RETRY_INTERVAL     = 1_000;   // ms between injection retries (safety-net polling)
+// How long a service's own selector has the page to itself before the generic
+// fallbacks may answer too. It has to sit well inside INJECT_TIMEOUT_MS, or a
+// site redesign times the send out before the fallback ever gets a look.
+var PRIMARY_SELECTOR_WAIT_MS = 5_000;
 var SUBMIT_DELAY       = 100;     // ms before submitting after filling input
 var SETTLE_CAP_MS      = 300;     // Max settle wait after the input is detected
 var GRID_STAGGER_MS    = 200;     // ms between grid iframe navigations

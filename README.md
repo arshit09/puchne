@@ -6,7 +6,7 @@
 
 <p align="center"><b>One prompt. Every AI. At once.</b></p>
 
-Ask once and Puchne sends your prompt to **ChatGPT, Claude, Gemini, Copilot, DeepSeek, Perplexity and Grok** at the same time — so you compare answers instead of copy-pasting across tabs.
+Ask once and Puchne sends your prompt to **ChatGPT, Claude, Gemini, Copilot, DeepSeek, Perplexity, Grok and Google AI Mode** at the same time — so you compare answers instead of copy-pasting across tabs.
 
 *Puchne comes from the Gujarati **પૂછવું** (Puchhvu) — "to ask".*
 

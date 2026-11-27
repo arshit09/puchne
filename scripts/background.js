@@ -28,7 +28,7 @@ importScripts("/scripts/constants.js", "/scripts/permissions.js");
 //   origins     — Match patterns this service needs. They are all optional
 //                 permissions, requested the first time the service is used,
 //                 so adding a provider never widens the install prompt.
-//   inputType   — "textarea" | "contenteditable" | "prosemirror"
+//   inputType   — "textarea" | "contenteditable" | "prosemirror" | "lexical"
 //   selector    — CSS selector for the input element
 //   submitType  — How to submit: "enter" (simulate Enter key),
 //                 "button" (click a send button), or "both"
@@ -88,12 +88,17 @@ const AI_SERVICES = [
   {
     id: "copilot",
     name: "Copilot",
-    url: "https://copilot.microsoft.com/",
-    origins: ["https://copilot.microsoft.com/*"],
-    inputType: "textarea",
-    // ID first; fallback to name attribute, aria role, then placeholder heuristic
-    selector: '#userInput, textarea[name="userInput"], [data-testid="user-input"], textarea[placeholder*="message" i]',
-    submitType: "enter",
+    // copilot.microsoft.com now 301s here. The grid finds a service's frame by
+    // this URL's origin, so it has to be the host the page actually lands on.
+    url: "https://copilot.com/",
+    origins: ["https://copilot.com/*"],
+    // A Lexical editor (a contenteditable <span>), no longer a <textarea>.
+    inputType: "lexical",
+    // ID first; fallback to any Lexical root, then the aria label
+    selector: '#m365-chat-editor-target-element, [data-lexical-editor="true"][contenteditable="true"], [contenteditable="true"][aria-label*="Copilot" i]',
+    submitType: "button",
+    // The Send button only exists once there is text to send.
+    buttonSel: 'button[type="submit"][aria-label="Send"], button[type="submit"][aria-label*="send" i]',
     waitMs: 2500,
     iconPath: 'icons/services/copilot.png',
     loginSelector: 'button#mectrl_main_trigger, a.login-button, [aria-label*="sign in" i]'
@@ -131,13 +136,32 @@ const AI_SERVICES = [
     url: "https://grok.com/",
     origins: ["https://grok.com/*"],
     inputType: "prosemirror",
-    selector: 'div.ProseMirror[aria-label="Ask Grok anything"], textarea[aria-label="Ask Grok anything"], [contenteditable="true"][aria-label="Ask Grok anything"]',
+    // The label has been "Ask Grok anything" and is now "Message Grok", so
+    // match on the name alone; then the composer's own class.
+    selector: 'div.ProseMirror[contenteditable="true"][aria-label*="Grok" i], textarea[aria-label*="Grok" i], .query-bar-editor[contenteditable="true"]',
     submitType: "button",
-    buttonSel: 'button[data-testid="chat-submit"], button[aria-label="Submit"]',
+    buttonSel: 'button[data-testid="chat-submit"], button[type="submit"][aria-label="Send"], button[aria-label="Submit"]',
     waitMs: 2500,
     iconPath: 'icons/services/grok.svg',
     iconPathDark: 'icons/services/grok_light.svg',
     loginSelector: 'button[class*="sign-in" i], a[href*="/login"]'
+  },
+  {
+    id: "google-ai-mode",
+    name: "Google AI Mode",
+    // udm=50 is AI Mode; without it this is ordinary Search.
+    url: "https://www.google.com/search?udm=50",
+    origins: ["https://www.google.com/*"],
+    inputType: "textarea",
+    // The page keeps a second, hidden composer for follow-ups; the content
+    // script prefers whichever one is rendered. data-xid first, because the
+    // aria label is translated.
+    selector: '[data-xid*="input-plate"] textarea, textarea[aria-label="Ask anything"]',
+    submitType: "button",
+    buttonSel: 'button[data-xid="input-plate-send-button"], button[aria-label="Send"]',
+    waitMs: 2500,
+    iconPath: 'icons/services/google-ai-mode.svg',
+    // AI Mode works signed out, so there is no login wall to detect.
   }
 ];
 
