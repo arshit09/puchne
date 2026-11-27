@@ -30,7 +30,11 @@
  * ============================================================
  */
 
-class PuchnePromptPanel {
+// A var, not a class declaration: the background injects this file again
+// into frames that already have it (every grid follow-up and retry does), and
+// a second top-level `class` throws "already been declared". A var can be
+// declared twice, and the first definition is the one kept.
+var PuchnePromptPanel = globalThis.PuchnePromptPanel || class PuchnePromptPanel {
   /**
    * @param {Object}      opts
    * @param {HTMLElement} opts.mount        — element the panel renders itself into
@@ -809,7 +813,7 @@ class PuchnePromptPanel {
       this._unwatchTheme = null;
     }
   }
-}
+};
 
 // The padlock on a chip for a service that hasn't been allowed yet.
 PuchnePromptPanel.LOCK_ICON = `<svg class="chip-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
