@@ -940,7 +940,7 @@ const MSG_OUT = [
 
 /* ── Service registry ──────────────────────────────────────── */
 const REGISTRY = [
-  ["chatgpt", "ChatGPT", "chatgpt.com/", "prosemirror", "button", "#prompt-textarea → [data-testid] → div.ProseMirror", "chatgpt.com/* + chat.openai.com/*"],
+  ["chatgpt", "ChatGPT", "chatgpt.com/", "prosemirror", "button", "#prompt-textarea → [data-testid] → div.ProseMirror → textarea#mobile-composer-prompt", "chatgpt.com/* + chat.openai.com/*"],
   ["claude", "Claude", "claude.ai/new", "prosemirror", "button", "div.ProseMirror[contenteditable] → [data-testid] → [contenteditable]", "claude.ai/*"],
   ["gemini", "Gemini", "gemini.google.com/app", "contenteditable", "button", ".ql-editor → [data-testid] → [contenteditable][role=textbox]", "gemini.google.com/*"],
   ["copilot", "Copilot", "copilot.com/", "lexical", "button", "#m365-chat-editor-target-element → [data-lexical-editor] → aria-label match", "copilot.com/*"],

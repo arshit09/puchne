@@ -48,8 +48,11 @@ const AI_SERVICES = [
     url: "https://chatgpt.com/",
     origins: ["https://chatgpt.com/*", "https://chat.openai.com/*"],
     inputType: "prosemirror",
-    // Primary ID first; fallback to data-testid, then any visible ProseMirror editor
-    selector: '#prompt-textarea, [data-testid="prompt-textarea"], div.ProseMirror[contenteditable="true"]',
+    // Primary ID first; fallback to data-testid, then any visible ProseMirror
+    // editor. Some pages get a plain <textarea> composer instead of the
+    // ProseMirror one (signed out, it is the only box on the page), which
+    // fillProseMirror hands on to fillTextarea.
+    selector: '#prompt-textarea, [data-testid="prompt-textarea"], div.ProseMirror[contenteditable="true"], textarea#mobile-composer-prompt',
     submitType: "button",
     buttonSel: '#composer-submit-button, [data-testid="send-button"], button[aria-label*="send" i]',
     waitMs: 2500,
