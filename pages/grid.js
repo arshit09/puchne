@@ -1235,6 +1235,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const newSettings = changes.settings.newValue || {};
       const isEnabled = newSettings.hoverExpand !== false;
       hoverExpand = isEnabled;
+      syncResetLayoutBtn();
       hoverExpandMin = newSettings.hoverExpandMin ?? 2;
       hoverExpandDelay = newSettings.hoverExpandDelay ?? HOVER_EXPAND_DELAY_DEFAULT;
 
@@ -1386,13 +1387,25 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 /* ── Header Controls ───────────────────────────────────────── */
 
+/**
+ * Reset layout is only offered while Hover to Expand is off: with it on, the
+ * grid is forever resizing itself around the pointer, so evening it out
+ * doesn't hold. Closed cells can still be brought back from the Closed menu.
+ */
+function syncResetLayoutBtn() {
+  const btn = document.getElementById("resetLayoutBtn");
+  if (btn) btn.hidden = hoverExpand;
+}
+
 function initHeaderControls() {
+  syncResetLayoutBtn();
   const toggleEl = document.getElementById("hoverExpandToggle");
   if (toggleEl) {
     toggleEl.checked = hoverExpand;
     toggleEl.addEventListener("change", async () => {
       const isEnabled = toggleEl.checked;
       hoverExpand = isEnabled;
+      syncResetLayoutBtn();
       if (!isEnabled) collapseCell();
 
       const stored = await chrome.storage.sync.get("settings");

@@ -523,6 +523,10 @@ body:has(.grid-empty) .grid-query-form {
   background: var(--accent-light);
 }
 
+.grid-btn[hidden] {
+  display: none;
+}
+
 .grid-btn-count {
   display: inline-flex;
   align-items: center;
