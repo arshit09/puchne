@@ -979,15 +979,6 @@ function createCell(service, { delay = 0, isDark }) {
     let settled = false;
     let timeoutId = null;
 
-    iframe.addEventListener("load", () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timeoutId);
-      loading.remove();
-      iframe.style.display = "block";
-      resolve({ service, ok: true });
-    });
-
     setTimeout(() => {
       if (settled) return;
       // Cell was closed before its turn to load — nothing to navigate.
@@ -996,6 +987,17 @@ function createCell(service, { delay = 0, isDark }) {
         resolve({ service, ok: false });
         return;
       }
+      // Listened for only from here on: an iframe with no src fires "load"
+      // for its blank placeholder the moment the cell joins the page, and
+      // counting that one settled the cell before its site was ever asked for.
+      iframe.addEventListener("load", () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeoutId);
+        loading.remove();
+        iframe.style.display = "block";
+        resolve({ service, ok: true });
+      });
       iframe.src = service.url;
       timeoutId = setTimeout(() => {
         if (settled) return;
