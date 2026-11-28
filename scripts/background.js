@@ -1136,15 +1136,24 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         const { allowed, blocked } = await partitionTargets(targets);
         await markBlocked(blocked);
 
-        const results = [];
-        for (const target of allowed) {
-          const response = await injectIntoGridFrame(tabId, target, query, {
-            autoSubmit, cookieConsent, delayMs,
-          });
+        // Every cell gets the prompt at the same time: each one sits in its
+        // own frame, so nothing about filling one has to wait for another,
+        // and one at a time made the last cell wait out every other cell's
+        // typing and submitting first. markService queues its own writes.
+        const frames = await chrome.webNavigation.getAllFrames({ tabId });
+        const results = await Promise.all(allowed.map(async (target) => {
+          let response;
+          try {
+            response = await injectIntoGridFrame(tabId, target, query, {
+              autoSubmit, cookieConsent, delayMs, frames,
+            });
+          } catch (err) {
+            response = { ok: false, error: err.message };
+          }
           console.log(`[Puchne Grid] ${target.name}:`, response);
           await markService(target.id, stateFromResult(response));
-          results.push({ service: target.name, ...response });
-        }
+          return { service: target.name, ...response };
+        }));
 
         sendResponse({ ok: true, results });
       } catch (err) {
@@ -1224,11 +1233,13 @@ async function openOptionsPage() {
  * @param {number} tabId — the grid tab
  * @param {Object} target — service definition
  * @param {string} query
- * @param {{autoSubmit: boolean, cookieConsent?: string, delayMs?: number}} opts
+ * @param {{autoSubmit: boolean, cookieConsent?: string, delayMs?: number, frames?: Array}} opts
+ *        `frames` is the tab's frame list when the caller already has it, so
+ *        a send to every cell looks the frames up once rather than per cell.
  * @returns {Promise<{ok: boolean, filled?: boolean, submitted?: boolean, error?: string}>}
  */
-async function injectIntoGridFrame(tabId, target, query, { autoSubmit, cookieConsent, delayMs }) {
-  const frames = await chrome.webNavigation.getAllFrames({ tabId });
+async function injectIntoGridFrame(tabId, target, query, { autoSubmit, cookieConsent, delayMs, frames }) {
+  frames ??= await chrome.webNavigation.getAllFrames({ tabId });
   const frame = frames.find(
     (f) => f.frameId !== 0 && f.url && f.url.startsWith(new URL(target.url).origin)
   );
