@@ -160,6 +160,10 @@
                       <img src="../icons/app/icon-16.png" width="16" height="16" alt="Puchne"/>
                       <span>Puchne</span>
                     </div>
+                    <div class="mock-mode-switch" id="mockModeSwitch">
+                      <span class="mock-mode" data-mode="grid">Grid</span>
+                      <span class="mock-mode" data-mode="tabs">Tabs</span>
+                    </div>
                   </div>
                   <div class="mock-chips" id="mockChips">
                     <div class="mock-chip active"><img src="../icons/services/chatgpt_dark.png" class="mock-service-icon"/><span class="chip-text">ChatGPT</span></div>
@@ -270,6 +274,17 @@
                 </div>
                 <label class="toggle">
                   <input type="checkbox" id="useSidebar">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-info">
+                  <p class="setting-label">Opening Mode Switch</p>
+                  <p class="setting-desc">Switch between Grid View and New Tabs, and turn Group Tabs on or off, right from the popup and sidebar</p>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" id="showModeSwitch" checked>
                   <span class="slider"></span>
                 </label>
               </div>

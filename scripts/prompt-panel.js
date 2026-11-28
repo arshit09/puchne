@@ -10,8 +10,8 @@
  *
  *  Everything the two surfaces share lives here: service chips
  *  (including drag-to-reorder), the prompt box, the send button
- *  and its disabled-state explanation, prompt history, and the
- *  shortcut hint.
+ *  and its disabled-state explanation, prompt history, the
+ *  shortcut hint, and the Grid / Tabs Opening Mode switch.
  *
  *  The hosts keep only what is genuinely theirs — the overlay
  *  owns its backdrop/drag/focus-trap, the popup owns its theme
@@ -64,6 +64,12 @@ var PuchnePromptPanel = globalThis.PuchnePromptPanel || class PuchnePromptPanel 
     this.showRecents = true;
     this.chipDisplay = "logo-name";
     this.showShortcutHint = true;
+    // Opening Mode (settings.gridView), and whether the header offers a
+    // switch for it so it can be flipped without a trip to the options page.
+    this.gridView = true;
+    this.showModeSwitch = true;
+    // New Tabs only: file each send's tabs into one Chrome tab group.
+    this.groupTabs = false;
 
     this._chipFingerprint = "";
 
@@ -88,6 +94,7 @@ var PuchnePromptPanel = globalThis.PuchnePromptPanel || class PuchnePromptPanel 
 
     this.setupListeners();
     this.watchPermissions();
+    this.watchSettings();
     this.watchSystemThemeChanges();
     this.renderServiceChips(true);
     this.renderHistory();
@@ -150,6 +157,30 @@ var PuchnePromptPanel = globalThis.PuchnePromptPanel || class PuchnePromptPanel 
   }
 
   /**
+   * Keeps the Opening Mode switch in step when the mode is changed somewhere
+   * else — the options page, or another open panel. The side panel can stay
+   * open for hours, so waiting for the next open isn't enough there.
+   */
+  watchSettings() {
+    if (this._settingsListener) return;
+
+    this._settingsListener = (changes, area) => {
+      if (area !== "sync" || !changes.settings) return;
+      const next = changes.settings.newValue || {};
+      this.gridView = next.gridView !== false;
+      this.showModeSwitch = next.showModeSwitch !== false;
+      this.groupTabs = next.groupTabs === true;
+      this.renderModeSwitch();
+    };
+
+    try {
+      chrome.storage.onChanged.addListener(this._settingsListener);
+    } catch {
+      this._settingsListener = null;
+    }
+  }
+
+  /**
    * On the "system" preference the OS can change the theme out from under an
    * already-open panel, and the chips have to repaint because they carry
    * theme-specific service logos.
@@ -208,6 +239,14 @@ var PuchnePromptPanel = globalThis.PuchnePromptPanel || class PuchnePromptPanel 
     this.showRecents = settings.showRecents !== false;
     this.chipDisplay = settings.chipDisplay || "logo-name";
     this.showShortcutHint = settings.showShortcutHint !== false;
+    // Both default on: Grid View is the shipped Opening Mode (see the
+    // worker's getSettings), and the switch is how people find out it can
+    // be changed at all.
+    this.gridView = settings.gridView !== false;
+    this.showModeSwitch = settings.showModeSwitch !== false;
+    // Off unless chosen, as in the worker's getSettings.
+    this.groupTabs = settings.groupTabs === true;
+    this.renderModeSwitch();
     // The preference, which may be "system"; applyTheme returns what that
     // actually resolved to, and the chips need the resolved one to pick
     // between light and dark service logos.
@@ -260,6 +299,11 @@ var PuchnePromptPanel = globalThis.PuchnePromptPanel || class PuchnePromptPanel 
       <circle cx="12" cy="12" r="3"/>
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
     </svg>`;
+    // The same two pictures the options page uses for Opening Mode.
+    const gridIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>`;
+    const tabsIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="20" height="13" rx="2"/><path d="M2 12h20"/><path d="M7 12V9a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3"/></svg>`;
+    // Stacked cards: several tabs held together.
+    const groupIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v11"/></svg>`;
 
     return `
       <header class="header" id="panelHeader">
@@ -268,6 +312,22 @@ var PuchnePromptPanel = globalThis.PuchnePromptPanel || class PuchnePromptPanel 
           <h1 id="panelTitle">Puchne</h1>
         </div>
         <div class="header-actions" id="headerActions">
+          <div class="mode-switch hidden" id="modeSwitch" role="group" aria-label="Open AI tools in">
+            <button type="button" class="mode-switch-btn" data-mode="grid" aria-pressed="false"
+                    title="Grid View: every AI tool side by side in one tab">
+              ${gridIcon}<span class="mode-switch-label">Grid</span>
+            </button>
+            <button type="button" class="mode-switch-btn" data-mode="tabs" aria-pressed="false"
+                    title="New Tabs: each AI tool in its own browser tab">
+              ${tabsIcon}<span class="mode-switch-label">Tabs</span>
+            </button>
+          </div>
+          <div class="mode-switch hidden" id="groupTabsSwitch">
+            <button type="button" class="mode-switch-btn" id="groupTabsBtn" aria-pressed="false"
+                    title="Group tabs: put each send's new tabs into one Chrome tab group">
+              ${groupIcon}<span class="mode-switch-label">Group tabs</span>
+            </button>
+          </div>
           <button type="button" id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">${gear}</button>
         </div>
       </header>
@@ -307,9 +367,14 @@ var PuchnePromptPanel = globalThis.PuchnePromptPanel || class PuchnePromptPanel 
     `;
   }
 
-  /** Injects host-specific header buttons (e.g. the popup's theme toggle). */
+  /**
+   * Injects host-specific header buttons (e.g. the popup's theme toggle)
+   * between the Opening Mode controls and the settings button, so the icon
+   * buttons sit together at the end of the row.
+   */
   renderHeaderActions() {
     const actions = this.$("headerActions");
+    const settingsBtn = this.$("settingsBtn");
     this.headerActions.forEach((action) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -321,8 +386,57 @@ var PuchnePromptPanel = globalThis.PuchnePromptPanel || class PuchnePromptPanel 
       if (action.title) btn.setAttribute("aria-label", action.title);
       btn.innerHTML = action.html || "";
       if (action.onClick) btn.addEventListener("click", () => action.onClick(btn));
-      actions.insertBefore(btn, actions.firstChild);
+      actions.insertBefore(btn, settingsBtn);
     });
+  }
+
+  // ── Opening Mode switch ────────────────────────────────────
+
+  /**
+   * Shows or hides the switch, marks the mode that is in effect, and offers
+   * Group tabs alongside it only while New Tabs is the mode — grouping means
+   * nothing to a grid, which is one tab.
+   */
+  renderModeSwitch() {
+    const group = this.$("modeSwitch");
+    if (!group) return;
+    group.classList.toggle("hidden", !this.showModeSwitch);
+    group.querySelectorAll(".mode-switch-btn").forEach((btn) => {
+      const on = (btn.dataset.mode === "grid") === this.gridView;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+
+    this.$("groupTabsSwitch").classList.toggle("hidden", !this.showModeSwitch || this.gridView);
+    const groupBtn = this.$("groupTabsBtn");
+    groupBtn.classList.toggle("active", this.groupTabs);
+    groupBtn.setAttribute("aria-pressed", String(this.groupTabs));
+  }
+
+  /**
+   * Changes Opening Mode for every send from now on, exactly as the options
+   * page does: the worker reads settings.gridView when a send goes out.
+   * @param {boolean} gridView
+   */
+  async setOpeningMode(gridView) {
+    if (this.gridView === gridView) return;
+    this.gridView = gridView;
+    this.renderModeSwitch();
+    await this.saveSetting({ gridView });
+  }
+
+  /** Flips Group tabs — the same settings.groupTabs the options page sets. */
+  async toggleGroupTabs() {
+    this.groupTabs = !this.groupTabs;
+    this.renderModeSwitch();
+    await this.saveSetting({ groupTabs: this.groupTabs });
+  }
+
+  /** Merges keys into the stored settings so nothing else is overwritten. */
+  async saveSetting(patch) {
+    const stored = await chrome.storage.sync.get("settings");
+    const settings = stored.settings || {};
+    await chrome.storage.sync.set({ settings: { ...settings, ...patch } });
   }
 
   // ── Listeners ──────────────────────────────────────────────
@@ -360,6 +474,12 @@ var PuchnePromptPanel = globalThis.PuchnePromptPanel || class PuchnePromptPanel 
     // the host page.
     promptInput.addEventListener("paste", (e) => e.stopPropagation());
     promptInput.addEventListener("input", () => this.updateSendButton());
+
+    this.$("modeSwitch").addEventListener("click", (e) => {
+      const btn = e.target.closest(".mode-switch-btn");
+      if (btn) this.setOpeningMode(btn.dataset.mode === "grid");
+    });
+    this.$("groupTabsBtn").addEventListener("click", () => this.toggleGroupTabs());
 
     this.$("settingsBtn").addEventListener("click", () => {
       chrome.runtime.sendMessage({ action: "openOptions" });
@@ -807,6 +927,10 @@ var PuchnePromptPanel = globalThis.PuchnePromptPanel || class PuchnePromptPanel 
     if (this._permissionListener) {
       try { chrome.storage.onChanged.removeListener(this._permissionListener); } catch {}
       this._permissionListener = null;
+    }
+    if (this._settingsListener) {
+      try { chrome.storage.onChanged.removeListener(this._settingsListener); } catch {}
+      this._settingsListener = null;
     }
     if (this._unwatchTheme) {
       this._unwatchTheme();

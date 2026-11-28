@@ -44,7 +44,7 @@ Everything is on one page — right-click the Puchne icon and pick **Options**. 
 
 ![Puchne settings — AI Tools](docs/screenshots/settings-ai-tools.png)
 
-**Appearance** — theme, where the overlay sits on the page, whether it docks as a sidebar, how tools are labelled, and whether recent prompts are kept. The live preview updates as you change them.
+**Appearance** — theme, where the overlay sits on the page, whether it docks as a sidebar, how tools are labelled, whether recent prompts are kept, and whether the popup shows a Grid / Tabs switch (and, in tabs mode, a Group tabs toggle) for changing them on the spot. The live preview updates as you change them.
 
 ![Puchne settings — Appearance](docs/screenshots/settings-appearance.png)
 

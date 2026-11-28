@@ -33,6 +33,7 @@ const openShortcutsBtn = document.getElementById("openShortcuts");
 const toastEl = document.getElementById("toast");
 const showRecentsEl = document.getElementById("showRecents");
 const showShortcutHintEl = document.getElementById("showShortcutHint");
+const showModeSwitchEl = document.getElementById("showModeSwitch");
 const showFollowUpInputEl = document.getElementById("showFollowUpInput");
 const currentShortcutBadge = document.getElementById("currentShortcutBadge");
 const selectionShortcutBadge = document.getElementById("selectionShortcutBadge");
@@ -66,6 +67,7 @@ const confirmResetBtn = document.getElementById("confirmReset");
 const mockOverlay = document.getElementById("mockOverlay");
 const mockHistory = document.getElementById("mockHistory");
 const mockShortcut = document.getElementById("mockShortcut");
+const mockModeSwitch = document.getElementById("mockModeSwitch");
 
 // Custom Provider Add Form References
 const customAddNameEl = document.getElementById("customAddName");
@@ -117,6 +119,8 @@ const DEFAULTS = {
   enableHistory: true,
   showRecents: true,
   showShortcutHint: true,
+  // The Grid / Tabs switch in the popup and sidebar header.
+  showModeSwitch: true,
   showFollowUpInput: true,
   overlayPosition: "center",
   // "Ask Puchne" from the right-click menu or the selection shortcut:
@@ -192,17 +196,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   useSidebarEl.checked = settings.useSidebar || false;
   updateOverlayPositionState();
   gridViewEl.checked = settings.gridView || false;
-  updateModeButtons();
+  // Read before the first Opening Mode repaint, which draws this switch in
+  // the preview.
+  showModeSwitchEl.checked = settings.showModeSwitch !== false;
   hoverExpandEl.checked = settings.hoverExpand !== false;
   selects.hoverExpandMin.setValue(String(settings.hoverExpandMin ?? 2));
   selects.hoverExpandDelay.setValue(String(settings.hoverExpandDelay ?? DEFAULTS.hoverExpandDelay));
   groupTabsEl.checked = settings.groupTabs;
   cycleTabsEl.checked = settings.cycleTabs === true;
-  updateGroupTabsState();
-  updateCycleTabsState();
-  updateHoverExpandState();
   selects.cookieConsent.setValue(settings.cookieConsent || "accept");
-  updateCookieConsentState();
+  updateOpeningModeState();
 
   // Ask Puchne (context menu / selection shortcut)
   askDirectEl.checked = settings.askAction === "direct";
@@ -247,6 +250,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     save();
     updatePreview();
   });
+  showModeSwitchEl.addEventListener("change", () => {
+    save();
+    updatePreview();
+  });
   showFollowUpInputEl.addEventListener("change", () => {
     save();
   });
@@ -263,29 +270,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     updatePreview();
   });
   gridViewEl.addEventListener("change", () => {
-    updateModeButtons();
-    updateGroupTabsState();
-    updateCycleTabsState();
-    updateCookieConsentState();
-    updateHoverExpandState();
+    updateOpeningModeState();
     save();
   });
   modeGridBtn.addEventListener("click", () => {
     gridViewEl.checked = true;
-    updateModeButtons();
-    updateGroupTabsState();
-    updateCycleTabsState();
-    updateCookieConsentState();
-    updateHoverExpandState();
+    updateOpeningModeState();
     save();
   });
   modeTabsBtn.addEventListener("click", () => {
     gridViewEl.checked = false;
-    updateModeButtons();
-    updateGroupTabsState();
-    updateCycleTabsState();
-    updateCookieConsentState();
-    updateHoverExpandState();
+    updateOpeningModeState();
     save();
   });
   // The mode row itself is clickable (see initClickableRows), so the hidden
@@ -363,6 +358,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (hoverExpandEl.checked !== isChecked) {
         hoverExpandEl.checked = isChecked;
         updateHoverExpandState();
+      }
+
+      // The popup and sidebar can switch Opening Mode too. Without this,
+      // the next change saved here would write the old mode back. Skipped
+      // while a save from this page is queued: that one is newer, and this
+      // event may only be this page's previous save arriving.
+      const isGrid = newSettings.gridView !== false;
+      if (!_saveTimer && gridViewEl.checked !== isGrid) {
+        gridViewEl.checked = isGrid;
+        updateOpeningModeState();
+      }
+      // Group tabs can be flipped there as well, for the same reason.
+      const isGrouped = newSettings.groupTabs === true;
+      if (!_saveTimer && groupTabsEl.checked !== isGrouped) {
+        groupTabsEl.checked = isGrouped;
       }
 
       // Granting a site elsewhere switches that service on; keep the
@@ -708,6 +718,16 @@ function initClickableRows() {
   });
 }
 
+
+/** Repaints everything that depends on Opening Mode. */
+function updateOpeningModeState() {
+  updateModeButtons();
+  updateGroupTabsState();
+  updateCycleTabsState();
+  updateCookieConsentState();
+  updateHoverExpandState();
+  updateMockModeSwitch();
+}
 
 function updateModeButtons() {
   const isGrid = gridViewEl.checked;
@@ -1434,6 +1454,9 @@ function save() {
  * Performs the actual write to chrome.storage.sync and trims history.
  */
 async function _doSave() {
+  // Nothing is queued any more; the storage listener reads this.
+  _saveTimer = null;
+
   // Keys this page doesn't own (serviceOrder, set by chip drag-and-drop in
   // the overlay and popup) must survive the write.
   const stored = await chrome.storage.sync.get("settings");
@@ -1455,6 +1478,7 @@ async function _doSave() {
     showRecents: showRecentsEl.checked,
     theme: themeEl.value || THEME_DEFAULT,
     showShortcutHint: showShortcutHintEl.checked,
+    showModeSwitch: showModeSwitchEl.checked,
     showFollowUpInput: showFollowUpInputEl.checked,
     overlayPosition: overlayPositionEl.value,
     askAction: askDirectEl.checked ? "direct" : "panel",
@@ -1694,6 +1718,19 @@ function applyNonSidebarPosition() {
   }
 }
 
+/**
+ * The preview's Opening Mode switch: shown or not, and marking the mode in
+ * effect. Separate from updatePreview because Opening Mode lives in another
+ * section and repaints on its own, before the rest of the preview is loaded.
+ */
+function updateMockModeSwitch() {
+  if (!mockModeSwitch) return;
+  mockModeSwitch.classList.toggle("collapsed", !showModeSwitchEl.checked);
+  mockModeSwitch.querySelectorAll(".mock-mode").forEach((el) => {
+    el.classList.toggle("active", (el.dataset.mode === "grid") === gridViewEl.checked);
+  });
+}
+
 function updatePreview() {
   if (!mockOverlay) return;
 
@@ -1736,6 +1773,8 @@ function updatePreview() {
   if (mockShortcut) {
     mockShortcut.parentElement.classList.toggle("collapsed", !showShortcutHintEl.checked);
   }
+
+  updateMockModeSwitch();
 
   // Chip Display
   const chipMode = showToolNamesEl.value || "logo-name";

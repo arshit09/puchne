@@ -290,6 +290,36 @@ body {
   font-weight: 700;
 }
 
+/* Fades rather than collapses: it shares the header row with the logo, so
+   taking it out changes nothing else's size. */
+.mock-mode-switch {
+  display: flex;
+  gap: 1px;
+  padding: 1px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  opacity: 1;
+  transition: opacity 350ms ease, visibility 350ms;
+}
+
+.mock-mode-switch.collapsed {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.mock-mode {
+  font-size: 8px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: var(--text-muted);
+}
+
+.mock-mode.active {
+  background: var(--accent-light);
+  color: var(--accent-text);
+}
+
 .mock-chips {
   display: flex;
   gap: 4px;

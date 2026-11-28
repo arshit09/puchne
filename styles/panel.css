@@ -102,6 +102,52 @@
   background: var(--accent-light);
 }
 
+/* ── Opening Mode switch ────────────────────────────────────── */
+/* A two-way segmented control, so both choices and the one in effect are
+   visible at once. Sized to the icon buttons beside it: 1px border + 2px
+   inset + a 27px button comes to the same 33px. */
+.pb-panel .mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  margin-right: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+}
+
+.pb-panel .mode-switch-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.pb-panel .mode-switch-btn svg { flex-shrink: 0; }
+
+.pb-panel .mode-switch-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+
+/* Fill and colour only — a bolder weight would change the button's width
+   and nudge the whole header each time the mode flips. */
+.pb-panel .mode-switch-btn.active {
+  color: var(--accent-text);
+  background: var(--accent-light);
+}
+
 /* ── Service chips ──────────────────────────────────────────── */
 .pb-panel .service-chips {
   display: flex;
@@ -459,6 +505,7 @@
 .pb-panel[data-variant="overlay"] { gap: 4px; }
 .pb-panel[data-variant="overlay"] .header { margin-bottom: 12px; }
 .pb-panel[data-variant="overlay"] .logo h1 { font-size: 22px; }
+.pb-panel[data-variant="overlay"] .mode-switch-btn { font-size: 13px; }
 /* Flex gap is additive with item margins, so 8px + the column's 4px
    gap lands on the same 12px the popup gets from margin alone. */
 .pb-panel[data-variant="overlay"] .service-chips { margin-bottom: 8px; }

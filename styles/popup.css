@@ -106,6 +106,45 @@ html[data-mode="sidebar"] .history-list {
   flex-grow: 1;
 }
 
+/* A narrow side panel can't fit the logo, the labelled Opening Mode controls
+   and both icon buttons on one row, so the controls drop to icons. The words
+   are hidden visually rather than with display:none: they stay the buttons'
+   accessible names, and the title still spells each one out on hover.
+   With New Tabs on, Group tabs joins the row and it needs room sooner. */
+@media (max-width: 379px) {
+  .pb-panel .mode-switch-btn { padding: 0 8px; }
+
+  .pb-panel .mode-switch-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 380px) and (max-width: 519px) {
+  .pb-panel .header-actions:has(#groupTabsSwitch:not(.hidden)) .mode-switch-btn { padding: 0 8px; }
+
+  .pb-panel .header-actions:has(#groupTabsSwitch:not(.hidden)) .mode-switch-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Chrome's narrowest side panel: a few pixels of spacing are all that
+   stand between the row fitting and not. */
+@media (max-width: 339px) {
+  .pb-panel .header-actions { gap: 4px; }
+  .pb-panel .mode-switch { margin-right: 0; }
+  .pb-panel .mode-switch-btn { padding: 0 7px; }
+}
+
 /* ── Container ─────────────────────────────────────────────── */
 .container {
   padding: 20px 22px;
