@@ -6,6 +6,10 @@
 
 <p align="center"><b>One prompt. Every AI. At once.</b></p>
 
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/puchne-ask-every-ai-at-on/hdjfhkfkbcnnojlplbpabfmkbpakknlc"><img src="docs/chrome-web-store-badge.png" alt="Available in the Chrome Web Store" width="206" /></a>
+</p>
+
 Ask once and Puchne sends your prompt to **ChatGPT, Claude, Gemini, Copilot, DeepSeek, Perplexity, Grok and Google AI Mode** at the same time — so you compare answers instead of copy-pasting across tabs.
 
 *Puchne comes from the Gujarati **પૂછવું** (Puchhvu) — "to ask".*
@@ -102,6 +106,10 @@ Diagrams drawn with [Sketchy](https://github.com/ddkbs/sketchy).
 Puchne installs with access to **no websites at all**. The first time you turn a tool on, Chrome asks for that one site — and you can withdraw it from Settings whenever you like. No account, no server, no tracking: your prompts go straight from your browser to the AI sites you chose.
 
 ## Install
+
+**[Add Puchne from the Chrome Web Store](https://chromewebstore.google.com/detail/puchne-ask-every-ai-at-on/hdjfhkfkbcnnojlplbpabfmkbpakknlc)**: free, and Chrome keeps it up to date.
+
+### From source
 
 ```bash
 git clone https://github.com/arshit09/puchne.git
