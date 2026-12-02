@@ -648,59 +648,72 @@ function fillContentEditable(el, query) {
 
 
 /**
- * Fills a ProseMirror-based editor (used by ChatGPT).
- * ProseMirror doesn't respond to simple value changes;
- * we simulate keyboard input via DataTransfer.
+ * Fills a ProseMirror-based editor (used by ChatGPT and Claude).
+ *
+ * The editor may not be empty: ChatGPT puts an unsent draft back into its
+ * composer when the page loads, and Puchne's own last prompt can end up as
+ * that draft. Whatever is there has to be replaced, or the send goes out with
+ * the old text — so this selects everything first and checks the result.
+ *
+ * @returns {boolean} whether the editor now holds exactly `query`
  */
 function fillProseMirror(el, query) {
   try {
     el.focus();
 
-    // Clear existing content in a framework-friendly way
     if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") {
       return fillTextarea(el, query);
     }
 
-    // Focus and select all
-    el.focus();
-    const selection = window.getSelection();
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    selection.removeAllRanges();
-    selection.addRange(range);
+    // A paste goes through ProseMirror's own clipboard handling: one
+    // transaction that replaces the selection, with newlines becoming
+    // paragraphs. (A synthetic "input" event inserts nothing in ProseMirror.)
+    selectEditorContents(el);
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", query);
+    el.dispatchEvent(new ClipboardEvent("paste", {
+      clipboardData,
+      bubbles: true,
+      cancelable: true,
+    }));
+    if (editorHolds(el, query)) return true;
 
-    // Method 1: Use DataTransfer (clipboard-like paste)
-    {
-      const dataTransfer = new DataTransfer();
-      dataTransfer.setData("text/plain", query);
+    // Fallback: rewrite the DOM and let ProseMirror's DOM observer read it back.
+    el.textContent = query;
+    el.dispatchEvent(new InputEvent("input", {
+      bubbles: true,
+      inputType: "insertText",
+      data: query,
+    }));
+    if (editorHolds(el, query)) return true;
 
-      const pasteEvent = new InputEvent("input", {
-        bubbles: true,
-        cancelable: true,
-        inputType: "insertFromPaste",
-        data: query,
-        dataTransfer: dataTransfer,
-      });
-
-      el.dispatchEvent(pasteEvent);
-    }
-
-    // Method 2: Final fallback to setting text manually + events
-    if (!el.textContent || el.textContent.trim() === "") {
-      el.textContent = query;
-      el.dispatchEvent(new InputEvent("input", {
-        bubbles: true,
-        inputType: "insertText",
-        data: query,
-      }));
-    }
-
-    return true;
+    // Report failure rather than let the send go out with someone else's text.
+    console.warn("[Puchne] ProseMirror editor did not take the prompt");
+    return false;
   } catch (err) {
     console.error("[Puchne] fillProseMirror failed:", err);
     // Fall back to contenteditable method
     return fillContentEditable(el, query);
   }
+}
+
+/** Selects everything inside an editor, so the next insert replaces it. */
+function selectEditorContents(el) {
+  el.focus();
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+/**
+ * Whether an editor's visible text is `query`. Whitespace is compared loosely
+ * because editors turn newlines into paragraphs and spaces into nbsp.
+ */
+function editorHolds(el, query) {
+  const norm = (s) => (s || "").replace(/\s+/g, " ").trim();
+  return norm(el.innerText) === norm(query);
 }
 
 
