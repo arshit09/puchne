@@ -175,8 +175,8 @@ const AI_SERVICES = [
 
 /**
  * Returns the user's settings merged with sane defaults.
- * Defaults: all original 5 services enabled, auto-submit ON,
- * group tabs ON, delay = 2000ms.
+ * Defaults: ChatGPT, Claude, Gemini and DeepSeek enabled, Grid View with the
+ * Grid / Tabs switch showing, auto-submit ON, group tabs OFF, delay = 2000ms.
  *
  * Prompt history defaults ON: it is stored only in this profile's local
  * storage and never leaves the device, and off-by-default meant most people
@@ -184,10 +184,12 @@ const AI_SERVICES = [
  */
 async function getSettings() {
   const defaults = {
-    enabledServices: ["chatgpt", "claude", "gemini"],
+    enabledServices: ["chatgpt", "claude", "gemini", "deepseek"],
     autoSubmit: true,
     useSidebar: false,
     gridView: true,
+    // The Grid / Tabs switch in the popup and sidebar header.
+    showModeSwitch: true,
     hoverExpand: true,
     hoverExpandMin: 2,
     hoverExpandDelay: 200,
@@ -451,7 +453,7 @@ async function handleAccessGranted(serviceIds) {
   if (ids.length > 0) {
     const stored = await chrome.storage.sync.get("settings");
     const settings = stored.settings || {};
-    const enabled = new Set(settings.enabledServices || ["chatgpt", "claude", "gemini"]);
+    const enabled = new Set(settings.enabledServices || ["chatgpt", "claude", "gemini", "deepseek"]);
     const before = enabled.size;
     ids.forEach((id) => enabled.add(id));
     if (enabled.size !== before) {

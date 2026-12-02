@@ -101,7 +101,7 @@ let grantedIds = [];
 
 // ── Default Settings ─────────────────────────────────────────
 const DEFAULTS = {
-  enabledServices: ["chatgpt", "claude", "gemini"],
+  enabledServices: ["chatgpt", "claude", "gemini", "deepseek"],
   autoSubmit: true,
   useSidebar: false,
   gridView: true,

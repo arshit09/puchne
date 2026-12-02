@@ -763,7 +763,7 @@ const FLOWS = [
         from: "worker", to: "storage", screen: "worker",
         mockArgs: { lines: ["// chrome.runtime.onInstalled — reason: install", "storage.sync.set({ settings })", "contextMenus.create × 2", 'storage.local.remove("activeSessionTabs")  // legacy key'] },
         api: "chrome.runtime.onInstalled → chrome.storage.sync.set({ settings })",
-        store: [{ area: "sync", key: "settings", op: "write", shape: "the DEFAULTS object — enabledServices: chatgpt, claude, gemini · gridView: true · autoSubmit: true · theme: system" }],
+        store: [{ area: "sync", key: "settings", op: "write", shape: "the DEFAULTS object — enabledServices: chatgpt, claude, gemini, deepseek · gridView: true · showModeSwitch: true · autoSubmit: true · theme: system" }],
         ref: "scripts/background.js:639-650",
         note: "Zero websites are granted at this point. The install prompt asks for no host access at all.",
       },
@@ -881,7 +881,7 @@ const STORAGE_AREAS = [
 ];
 
 const SETTINGS_FIELDS = [
-  ["enabledServices", '["chatgpt","claude","gemini"]', "Which tools a send goes to. Also written by chip clicks in the panel."],
+  ["enabledServices", '["chatgpt","claude","gemini","deepseek"]', "Which tools a send goes to. Also written by chip clicks in the panel."],
   ["serviceOrder", "[]", "Chip order. Owned by drag-and-drop in the panel, not by the options page."],
   ["gridView", "true", "The big fork: one tiled tab, or one browser tab per tool."],
   ["autoSubmit", "true", "Press send for you, or leave the prompt in the box to edit."],

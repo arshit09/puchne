@@ -229,7 +229,7 @@ var PuchnePromptPanel = globalThis.PuchnePromptPanel || class PuchnePromptPanel 
     // off the same read instead of hitting storage again.
     this.settings = settings;
 
-    this.enabledServiceIds = settings.enabledServices || ["chatgpt", "claude", "gemini"];
+    this.enabledServiceIds = settings.enabledServices || ["chatgpt", "claude", "gemini", "deepseek"];
     this.applyServiceOrder(settings.serviceOrder);
 
     this.historyLimit = settings.historyLimit || MAX_HISTORY;
