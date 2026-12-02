@@ -198,13 +198,22 @@ Copied in from the rest of the repo — re-copy after regenerating them:
 | In `website/assets/` | Source |
 |---------------------|--------|
 | `img/screenshots/*.png` | `docs/screenshots/` |
-| `img/screenshots/grid-view.png` | A frame from the launch film (`promo/out/puchne-launch.mp4` at ~20.7s) |
 | `img/icons/*` | `icons/app/` and `icons/services/` |
 | `video/puchne-launch.mp4`, `video/poster.png` | `promo/out/` |
 
-The grid-view still comes from the promo film, where the answer text is
-illustrative placeholder copy — the captions on the site say so, and they should
-keep saying so unless it's replaced with a real screenshot.
+Don't re-copy `icon-128.png`. The one in `icons/app/` has 16px of transparent
+padding on each side, which the Chrome Web Store asks for, so it looks small
+as a logo. The website keeps the full-size leaf.
+
+`tools/screenshots.ps1` regenerates the popup and settings screenshots, and
+writes their sizes into the pages' `width`/`height` attributes. It doesn't
+retake these two:
+
+- `grid-view.png` needs signed-in AI accounts. It is a real send captured from
+  a signed-in Chrome, with a ChatGPT ad below the answer painted out. Redo it
+  by hand.
+- `context-menu.png` is Chrome's own right-click menu, which a page screenshot
+  can't capture.
 
 ## Editing checklist
 

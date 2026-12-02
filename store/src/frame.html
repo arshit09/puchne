@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!--
+  One 1280x800 store screenshot, rendered by tools/screenshots.ps1.
+  Query string: h = headline (*word* is drawn in the accent colour), s = subline,
+  img = a file in img/, side = a second image drawn beside it, w = frame width,
+  top = frame top, iw / ix / iy = drawn image width and its offset (zoom and crop).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>store frame</title>
+<style>
+  :root { --bg: #202124; --accent: #fb923c; --text: #e8eaed; --muted: #a8abb2; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(900px 420px at 50% -60px, rgba(251,146,60,.20), transparent 70%),
+      var(--bg);
+    font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+    position: relative;
+  }
+  header { position: absolute; top: 46px; left: 0; right: 0; text-align: center; }
+  h1 { margin: 0; font-size: 46px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; }
+  h1 em { font-style: normal; color: var(--accent); }
+  p { margin: 12px 0 0; font-size: 21px; color: var(--muted); }
+  .shot {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    border-radius: 14px 14px 0 0; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.10); border-bottom: 0;
+    box-shadow: 0 -10px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.4);
+    background: #111;
+  }
+  .shot img { display: block; width: 100%; }
+  .split { display: flex; }
+  .split img { width: auto; height: 100%; }
+  .split .side { border-left: 1px solid rgba(255,255,255,.10); }
+</style>
+</head>
+<body>
+<header><h1 id="h"></h1><p id="s"></p></header>
+<div class="shot" id="shot"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  // *word* in the headline is drawn in the accent colour
+  document.getElementById("h").innerHTML = (q.get("h") || "").replace(/\*(.+?)\*/g, "<em>$1</em>");
+  document.getElementById("s").textContent = q.get("s") || "";
+  const shot = document.getElementById("shot");
+  const topPx = +(q.get("top") || 186);
+  const w = +(q.get("w") || 1120);
+  shot.style.top = topPx + "px";
+  shot.style.width = w + "px";
+  shot.style.height = (800 - topPx) + "px";
+  if (q.get("side")) {
+    // Page on the left, side panel on the right, both at the same height
+    shot.classList.add("split");
+    shot.innerHTML = `<img src="img/${q.get("img")}"><img class="side" src="img/${q.get("side")}">`;
+  } else {
+    // iw: drawn image width (zoom); ix/iy: offset of the image inside the frame
+    const iw = q.get("iw") ? `width:${q.get("iw")}px;max-width:none;` : "";
+    shot.innerHTML = `<img src="img/${q.get("img")}" style="${iw}margin-left:${-(+(q.get("ix") || 0))}px;margin-top:${-(+(q.get("crop") || q.get("iy") || 0))}px">`;
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--
+  Store promo images, rendered by tools/screenshots.ps1:
+  ?kind=tile (440x280 small tile) or ?kind=marquee (1400x560, uses img/grid.png).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>promo</title>
+<style>
+  :root { --bg: #202124; --accent: #fb923c; --text: #f1f3f4; --muted: #b6b9bf; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { overflow: hidden; }
+  body {
+    font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    color: var(--text); background: var(--bg); position: relative;
+  }
+  .brand { display: flex; align-items: center; }
+  .brand img { display: block; }
+  .name { font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .tag { font-weight: 600; color: var(--muted); }
+  .tag em { font-style: normal; color: var(--accent); }
+
+  /* 440 x 280 small tile */
+  body.tile { width: 440px; height: 280px;
+    background: radial-gradient(360px 240px at 50% 42%, rgba(251,146,60,.30), transparent 70%), var(--bg); }
+  .tile .wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  .tile .brand { gap: 14px; }
+  .tile .brand img { width: 70px; height: 70px; }
+  .tile .name { font-size: 64px; }
+  .tile .tag { font-size: 25px; }
+
+  /* 1400 x 560 marquee */
+  body.marquee { width: 1400px; height: 560px;
+    background: radial-gradient(700px 460px at 22% 50%, rgba(251,146,60,.26), transparent 70%), var(--bg); }
+  .marquee .copy { position: absolute; left: 96px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 26px; }
+  .marquee .brand { gap: 20px; }
+  .marquee .brand img { width: 104px; height: 104px; }
+  .marquee .name { font-size: 104px; }
+  .marquee .tag { font-size: 38px; line-height: 1.25; }
+  .marquee .shot {
+    position: absolute; left: 640px; top: 74px; width: 960px; height: 540px;
+    border-radius: 16px 0 0 0; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.14); border-right: 0; border-bottom: 0;
+    box-shadow: -20px -10px 70px rgba(0,0,0,.55);
+  }
+  .marquee .shot img { width: 100%; display: block; }
+</style>
+</head>
+<body>
+<script>
+  const kind = new URLSearchParams(location.search).get("kind") || "tile";
+  document.body.className = kind;
+  const brand = `<div class="brand"><img src="img/leaf.png" alt=""><div class="name">Puchne</div></div>`;
+  document.body.insertAdjacentHTML("beforeend", kind === "tile"
+    ? `<div class="wrap">${brand}<div class="tag">Ask every AI <em>at once</em></div></div>`
+    : `<div class="copy">${brand}<div class="tag">One prompt.<br>Every AI. <em>At once.</em></div></div>
+       <div class="shot"><img src="img/grid.png" alt=""></div>`);
+</script>
+</body>
+</html>

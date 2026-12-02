@@ -4,6 +4,7 @@
   "version": "1.0.6",
   "description": "Send one prompt to ChatGPT, Claude, Gemini and other AI assistants at once, and compare their answers side by side. Open source.",
   "author": "Puchne Contributors",
+  "homepage_url": "https://puchne.arshitvaghasiya.com/",
 
   "permissions": ["storage", "activeTab", "tabs", "scripting", "tabGroups", "declarativeNetRequestWithHostAccess", "webNavigation", "sidePanel", "contextMenus"],
 
