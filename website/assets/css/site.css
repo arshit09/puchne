@@ -224,6 +224,13 @@ section { padding-block: clamp(56px, 9vw, 104px); }
 .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .center .btn-row { justify-content: center; }
 
+/* Google's own "Available in the Chrome Web Store" badge, used as the main
+   install button so the store is recognisable at a glance. Their branding
+   rules allow resizing and nothing else: no radius, filter or recolour. */
+.cws-badge { display: inline-flex; transition: transform var(--transition); }
+.cws-badge:hover { transform: translateY(-1px); }
+.cws-badge img { display: block; width: 206px; height: auto; }
+
 /* ── Header ─────────────────────────────────────────────────── */
 .site-header {
   position: sticky;
