@@ -11,7 +11,7 @@ it works.
 | `index.html` | Landing page — hero, launch film, feature highlights, use-case teasers, privacy, FAQ |
 | `features.html` | Every feature in detail, with a grid-vs-tabs comparison |
 | `use-cases.html` | Ten use cases, each with a starter prompt and the setup that suits it |
-| `install.html` | Download &amp; install manual — requirements, load unpacked, shortcuts, updating, browser support |
+| `install.html` | Install manual — Chrome Web Store link, first run, shortcuts, updating, browser support, install from source |
 | `guide.html` | The how-to manual — first send, grid view, Ask Puchne, custom tools, selectors, keyboard reference |
 | `settings.html` | Settings reference — every option and its default, section by section |
 | `faq.html` | FAQ and troubleshooting |
@@ -217,8 +217,8 @@ retake these two:
 
 ## Editing checklist
 
-- The version number appears on `install.html` (hero note and the "Load it into
-  Chrome" step). Bump both with `manifest.json`.
+- The version number appears on `install.html` (hero note and the "Install from
+  source" section). Bump both with `manifest.json`.
 - Screenshots have explicit `width`/`height` so the page doesn't jump while they
   load. Update those attributes if you replace an image with a different size.
 - Every claim about what the extension stores or reaches is checked against the
