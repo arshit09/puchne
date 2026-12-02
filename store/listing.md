@@ -56,7 +56,7 @@ Open source (MIT): https://github.com/arshit09/puchne
 
 ## Category and language
 
-- **Category:** Productivity → Workflow & Planning
+- **Category:** Productivity → Tools
 - **Language:** English
 
 ## Graphic assets
