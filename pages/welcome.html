@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to Puchne</title>
+  <link rel="stylesheet" href="../styles/welcome.css">
+</head>
+<body>
+  <!-- Opened once, by the worker's onInstalled handler on a fresh install.
+       It puts the site-access ask and a first send on one page, so the
+       first answer is two clicks away instead of four gestures across the
+       popup, the access window and Chrome's own dialog. -->
+  <main class="welcome">
+    <header class="hero">
+      <img src="../icons/app/icon-48.png" width="48" height="48" alt="" />
+      <div>
+        <h1>Puchne is installed</h1>
+        <p class="lede">Ask every AI tool you use at once, from any page. Here's how to get your first answers.</p>
+      </div>
+    </header>
+
+    <section class="step" id="stepAccess" aria-labelledby="accessTitle">
+      <div class="step-num" aria-hidden="true">1</div>
+      <div class="step-body">
+        <h2 id="accessTitle">Pick your AI tools</h2>
+        <p class="step-text">
+          Puchne installs with access to no sites. Pick the tools you use and
+          allow them in one go. Chrome will say Puchne can "read and change
+          your data" on those sites, because typing your prompt into a page
+          takes that permission.
+        </p>
+        <div id="serviceChips" class="chips" role="group" aria-label="AI tools"></div>
+        <div class="step-actions">
+          <button type="button" id="allowBtn" class="btn-primary">Allow</button>
+          <span id="accessStatus" class="status" role="status"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="stepTry" aria-labelledby="tryTitle">
+      <div class="step-num" aria-hidden="true">2</div>
+      <div class="step-body">
+        <h2 id="tryTitle">Send your first prompt</h2>
+        <p class="step-text" id="tryText">One prompt goes to every tool you picked.</p>
+        <label class="visually-hidden" for="tryPrompt">Prompt</label>
+        <textarea id="tryPrompt" rows="2" spellcheck="true">Explain quantum computing like I'm 12, with one analogy and no jargon.</textarea>
+        <div class="step-actions">
+          <button type="button" id="tryBtn" class="btn-primary">Try it</button>
+          <span id="tryStatus" class="status" role="status"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="stepKeep" aria-labelledby="keepTitle">
+      <div class="step-num" aria-hidden="true">3</div>
+      <div class="step-body">
+        <h2 id="keepTitle">Keep it one keystroke away</h2>
+        <ul class="tips">
+          <li id="pinTip">
+            <span class="tip-title">Pin it to the toolbar</span>
+            <span class="tip-text">Click the puzzle piece next to the address bar, then the pin beside Puchne.</span>
+            <span id="pinStatus" class="tip-done hidden">Pinned</span>
+          </li>
+          <li>
+            <span class="tip-title">Open it on any page</span>
+            <span class="tip-text" id="openTip">Press <kbd id="openKey">Ctrl+Shift+X</kbd> to open Puchne over the page you're on.</span>
+          </li>
+          <li>
+            <span class="tip-title">Ask about what you're reading</span>
+            <span class="tip-text" id="askTip">Select text and press <kbd id="askKey">Ctrl+Shift+S</kbd>, or right-click and choose <strong>Ask Puchne</strong>.</span>
+          </li>
+        </ul>
+        <div class="step-actions">
+          <button type="button" id="shortcutsBtn" class="btn-secondary">Change shortcuts</button>
+          <button type="button" id="settingsBtn" class="btn-secondary">Open settings</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <a href="https://puchne.arshitvaghasiya.com/guide.html" target="_blank" rel="noopener">Read the guide</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://puchne.arshitvaghasiya.com/privacy.html" target="_blank" rel="noopener">Privacy</a>
+    </footer>
+  </main>
+
+  <script src="../scripts/constants.js"></script>
+  <script src="../scripts/permissions.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

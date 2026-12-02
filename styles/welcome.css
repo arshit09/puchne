@@ -1,0 +1,367 @@
+/**
+ * ============================================================
+ *  Puchne — Welcome Page Styles
+ * ============================================================
+ *
+ *  The first-run page. Same palette as the options page and
+ *  the access window, so the first thing a new user sees
+ *  already looks like the rest of Puchne.
+ * ============================================================
+ */
+
+:root {
+  color-scheme: light;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f1f3f4;
+  --bg-tertiary: #e8eaed;
+  --text-primary: #202124;
+  --text-secondary: #5f6368;
+  --text-muted: #646a6e;
+  --accent: #fb923c;
+  --accent-hover: #f97316;
+  --accent-text: #b93c0a;
+  --accent-soft: rgba(251, 146, 60, 0.14);
+  --success: #188038;
+  --danger: #d93025;
+  --border: #dadce0;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --transition: 200ms ease;
+  --font: system-ui, -apple-system, sans-serif;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-primary: #202124;
+  --bg-secondary: #292a2d;
+  --bg-tertiary: #3c4043;
+  --text-primary: #e8eaed;
+  --text-secondary: #bdc1c6;
+  --text-muted: #9aa0a6;
+  --accent-text: #fb923c;
+  --accent-soft: rgba(251, 146, 60, 0.16);
+  --success: #81c995;
+  --danger: #f28b82;
+  --border: #3c4043;
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.5;
+  padding: 56px 24px 40px;
+  /* The chips are built once the services resolve; fading in avoids a
+     flash of an empty step. */
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+body.ready { opacity: 1; }
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  body { opacity: 1; }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.hidden { display: none !important; }
+
+/* ── Layout ────────────────────────────────────────────────── */
+.welcome {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+
+.hero img { flex-shrink: 0; }
+
+.hero h1 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.lede {
+  margin-top: 4px;
+  font-size: 1.02rem;
+  color: var(--text-secondary);
+}
+
+/* ── Steps ─────────────────────────────────────────────────── */
+.step {
+  display: flex;
+  gap: 18px;
+  padding: 24px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.step-num {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.step.done .step-num {
+  background: var(--accent);
+  color: #1a1005;
+}
+
+.step-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 32px;
+}
+
+.step-text {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.step-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 4px;
+}
+
+.status {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.status.ok { color: var(--success); }
+.status.error { color: var(--danger); }
+
+/* ── Tool chips ────────────────────────────────────────────── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 10px;
+  font-family: var(--font);
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.chip img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.chip:hover { border-color: var(--text-muted); }
+
+.chip[aria-pressed="true"] {
+  color: var(--text-primary);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* A check on tools Chrome has already allowed */
+.chip .granted {
+  display: none;
+  font-size: 0.75rem;
+  color: var(--success);
+}
+
+.chip.is-granted .granted { display: inline; }
+
+/* ── Prompt ────────────────────────────────────────────────── */
+textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 12px 14px;
+  font-family: var(--font);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* ── Tips ──────────────────────────────────────────────────── */
+.tips {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tips li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.tip-title {
+  grid-column: 1;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.tip-text {
+  grid-column: 1;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.tip-done {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--success);
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+
+/* ── Buttons ───────────────────────────────────────────────── */
+.btn-primary,
+.btn-secondary {
+  padding: 9px 18px;
+  font-family: var(--font);
+  font-size: 0.9rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: #1a1005;
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+/* ── Footer ────────────────────────────────────────────────── */
+.foot {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.foot a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.foot a:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}

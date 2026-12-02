@@ -653,6 +653,9 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === "install") {
     const settings = await getSettings();
     await chrome.storage.sync.set({ settings });
+    // First run: pick tools, allow them and send a first prompt from one page
+    // (pages/welcome.html). Not on updates; existing users are set up already.
+    await chrome.tabs.create({ url: chrome.runtime.getURL("pages/welcome.html") });
   }
   if (details.reason === "update") {
     await migrateThemeToSystem();
@@ -1034,8 +1037,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
   if (message.action === "multicast") {
     console.log("[Puchne] Starting multicast for query:", message.query);
-    // We await this so the service worker stays alive and we can report completion
-    handleMulticast(message.query).then(() => {
+    // We await this so the service worker stays alive and we can report completion.
+    // `ids` pins the send to an explicit set (the welcome page sends to the
+    // tools picked there); without it the send goes to the enabled tools.
+    handleMulticast(message.query, message.ids).then(() => {
       console.log("[Puchne] Multicast completed.");
     });
     sendResponse({ ok: true });
