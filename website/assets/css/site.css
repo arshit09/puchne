@@ -199,11 +199,11 @@ section { padding-block: clamp(56px, 9vw, 104px); }
   border: 1px solid transparent;
   cursor: pointer;
   transition: background var(--transition), border-color var(--transition),
-              transform var(--transition), color var(--transition);
+              color var(--transition);
   text-decoration: none;
   white-space: nowrap;
 }
-.btn:hover { text-decoration: none; transform: translateY(-1px); }
+.btn:hover { text-decoration: none; }
 .btn svg { flex: none; }
 
 .btn-primary { background: var(--accent); color: #1a1005; border-color: var(--accent); }
