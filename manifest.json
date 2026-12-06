@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Puchne - Ask Every AI at Once",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Send one prompt to ChatGPT, Claude, Gemini and other AI assistants at once, and compare their answers side by side. Open source.",
   "author": "Puchne Contributors",
   "homepage_url": "https://puchne.arshitvaghasiya.com/",
