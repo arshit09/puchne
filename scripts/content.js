@@ -42,8 +42,11 @@ const GENERIC_INPUT_FALLBACKS = {
   lexical:         '[data-lexical-editor="true"][contenteditable="true"], [contenteditable="true"][role="textbox"]:not([aria-hidden="true"])',
 };
 
+// Labels are matched on how they start ("Send message", "Submit"), not on
+// containing the word: "More options for Macro sending…" is a chat title in
+// Claude's sidebar, not a send button.
 const GENERIC_BUTTON_FALLBACKS =
-  'button[aria-label*="send" i], button[aria-label*="submit" i], [data-testid*="send"], [data-testid*="submit"]';
+  'button[aria-label^="send" i], button[aria-label^="submit" i], [data-testid*="send"], [data-testid*="submit"]';
 
 // ── Selection Extraction ─────────────────────────────────────
 function getActiveSelectionText() {
@@ -860,13 +863,24 @@ window.addEventListener("pagehide", () => {
 }, { once: true });
 
 /**
- * The first element matching `selector` (and `accept`, if given) that is
- * actually rendered, or failing that the first match at all.
+ * The best element for `selector` that is actually rendered (and passes
+ * `accept`, if given), or failing that the first accepted match at all.
  *
- * Plain querySelector takes whichever match comes first in the DOM. Some
- * sites keep a hidden second copy of their composer and send button (Google
- * AI Mode has one for follow-ups), and typing into the hidden one goes
- * nowhere.
+ * A service's selector is a list ordered from most to least specific, and it
+ * is tried in that order. Plain querySelectorAll would take whichever match
+ * comes first in the DOM instead, so a loose fallback like
+ * `button[aria-label^="send" i]` could win over the real send button just by
+ * sitting earlier in the page (Claude's sidebar of chat titles comes before
+ * its composer).
+ *
+ * Rendered matches beat hidden ones: some sites keep a hidden second copy of
+ * their composer and send button (Google AI Mode has one for follow-ups), and
+ * typing into the hidden one goes nowhere.
+ *
+ * When an alternative finds a rendered element that `accept` turns down (the
+ * send button, still disabled until the page registers the prompt), the
+ * answer is null: wait for that element rather than settle for a looser
+ * alternative that happens to match something else on the page.
  *
  * @param {string} selector
  * @param {(el: Element) => boolean} [accept]
@@ -874,12 +888,66 @@ window.addEventListener("pagehide", () => {
  */
 function queryRendered(selector, accept) {
   let firstMatch = null;
-  for (const el of document.querySelectorAll(selector)) {
-    if (accept && !accept(el)) continue;
-    if (el.getClientRects().length > 0) return el;
-    firstMatch ??= el;
+  for (const alternative of splitSelectorList(selector)) {
+    let candidates;
+    try {
+      candidates = document.querySelectorAll(alternative);
+    } catch {
+      continue; // One bad alternative (say, in a custom selector) shouldn't sink the rest.
+    }
+    let renderedButNotReady = false;
+    for (const el of candidates) {
+      const rendered = el.getClientRects().length > 0;
+      if (accept && !accept(el)) {
+        if (rendered) renderedButNotReady = true;
+        continue;
+      }
+      if (rendered) return el;
+      firstMatch ??= el;
+    }
+    if (renderedButNotReady) return null;
   }
   return firstMatch;
+}
+
+const _selectorListCache = new Map();
+
+/**
+ * Splits a selector list on its top-level commas, so `a, b:is(c, d)` gives
+ * `["a", "b:is(c, d)"]`. Commas inside (), [] or quotes stay with the
+ * alternative they belong to.
+ * @param {string} selector
+ * @returns {string[]}
+ */
+function splitSelectorList(selector) {
+  let parts = _selectorListCache.get(selector);
+  if (parts) return parts;
+
+  parts = [];
+  let depth = 0;
+  let quote = null;
+  let start = 0;
+  for (let i = 0; i < selector.length; i++) {
+    const ch = selector[i];
+    if (ch === "\\") { i++; continue; }
+    if (quote) {
+      if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === "(" || ch === "[") {
+      depth++;
+    } else if (ch === ")" || ch === "]") {
+      depth--;
+    } else if (ch === "," && depth === 0) {
+      parts.push(selector.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(selector.slice(start));
+  parts = parts.map((p) => p.trim()).filter(Boolean);
+
+  _selectorListCache.set(selector, parts);
+  return parts;
 }
 
 /**

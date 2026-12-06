@@ -54,7 +54,7 @@ const AI_SERVICES = [
     // fillProseMirror hands on to fillTextarea.
     selector: '#prompt-textarea, [data-testid="prompt-textarea"], div.ProseMirror[contenteditable="true"], textarea#mobile-composer-prompt',
     submitType: "button",
-    buttonSel: '#composer-submit-button, [data-testid="send-button"], button[aria-label*="send" i]',
+    buttonSel: '#composer-submit-button, [data-testid="send-button"], button[aria-label^="send" i]',
     waitMs: 2500,
     iconPath: 'icons/services/chatgpt_dark.png',
     iconPathDark: 'icons/services/chatgpt_light.png',
@@ -69,7 +69,7 @@ const AI_SERVICES = [
     // Class-based first (most specific), then generic contenteditable
     selector: 'div.ProseMirror[contenteditable="true"], [data-testid="chat-input"], [contenteditable="true"]',
     submitType: "button",
-    buttonSel: 'button[aria-label="Send message"], [aria-label="Send Message"], button[aria-label*="send" i], button:has(path[d^="M208.49"])',
+    buttonSel: 'button[aria-label="Send message"], [aria-label="Send Message"], button[aria-label^="send" i], button:has(path[d^="M208.49"])',
     waitMs: 2500,
     iconPath: 'icons/services/claude.png',
     loginSelector: 'a[href*="/login"], .login-btn, button[class*="login" i]'
@@ -83,7 +83,7 @@ const AI_SERVICES = [
     // Quill class first; fallback to rich-textarea role, then generic contenteditable
     selector: '.ql-editor[contenteditable="true"], [data-testid="user-prompt-text-area"], [contenteditable="true"][role="textbox"]',
     submitType: "button",
-    buttonSel: 'button[aria-label="Send message"], button[aria-label*="send" i], [data-testid="send-button"]',
+    buttonSel: 'button[aria-label="Send message"], button[aria-label^="send" i], [data-testid="send-button"]',
     waitMs: 2500,
     iconPath: 'icons/services/gemini.png',
     loginSelector: 'a[href*="accounts.google.com"], .sign-in-button, button[class*="sign-in" i]'
@@ -128,7 +128,7 @@ const AI_SERVICES = [
     // ID first; fallback to data-testid, then placeholder heuristic
     selector: '#ask-input, [data-testid="ask-input"], textarea[placeholder*="ask" i]',
     submitType: "button",
-    buttonSel: 'button[aria-label="Submit"], button[aria-label*="submit" i], button[aria-label*="send" i]',
+    buttonSel: 'button[aria-label="Submit"], button[aria-label^="submit" i], button[aria-label^="send" i]',
     waitMs: 2500,
     iconPath: 'icons/services/perplexity.png',
     loginSelector: 'a[href*="/login"], button[class*="login" i], button[class*="sign-in" i]'
