@@ -1448,6 +1448,20 @@ td code { white-space: nowrap; }
     75% { opacity: 1; transform: scale(1); }
     100% { left: calc(100% - 12px); opacity: 0; transform: scale(0.6); }
   }
+
+  /* In a step row it should read as one dot making the whole trip: across
+     the first connector, through the middle card, across the second, then
+     a rest before it starts over. Both connectors share one 4s cycle; each
+     run takes 1.3s, and the second waits 1.6s so it starts just after the
+     first has faded out. backwards fill keeps it hidden while it waits. */
+  .flow > .flow-arrow i { animation: relay 4s cubic-bezier(0.45, 0, 0.4, 1) infinite backwards; }
+  .flow > .flow-arrow ~ .flow-arrow i { animation-delay: 1.6s; }
+  @keyframes relay {
+    0% { left: 0; opacity: 0; transform: scale(0.6); }
+    5% { opacity: 1; transform: scale(1); }
+    25% { opacity: 1; transform: scale(1); }
+    32.5%, 100% { left: calc(100% - 12px); opacity: 0; transform: scale(0.6); }
+  }
   .flow-icon { transition: transform var(--transition); }
   .flow-step:hover .flow-icon { transform: translateY(-3px) scale(1.05); }
 }
